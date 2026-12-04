@@ -14,9 +14,9 @@ import { RuneLoader } from '../components/common/RuneLoader'
 import { PremiumPaywall } from '../components/premium/PremiumPaywall'
 import { YesNoResult } from '../components/reading/YesNoResult'
 import { FREE_LIMITS } from '../config/access'
+import { FREE_PLAN_TEXT } from '../config/freePlanText'
 import { getAnswer, type Answer } from '../utils/yesNo'
-import { addDailyUsage, getDailyUsage } from '../utils/freeQuota'
-import { pluralLt } from '../utils/plural'
+import { addUsage, getUsage, localWeekKey } from '../utils/freeQuota'
 
 const USAGE_KEY = 'yes_no'
 
@@ -46,11 +46,11 @@ export function YesNoRune() {
   const [result, setResult] = useState<DrawnResult | null>(null)
   const [isRevealed, setIsRevealed] = useState(false)
 
-  // Nemokamas planas: ribotas klausimų skaičius per dieną
+  // Nemokamas planas: ribotas klausimų skaičius per kalendorinę savaitę
   const { isPremium, loading: premiumLoading } = usePremium()
-  const [usedToday, setUsedToday] = useState(() => getDailyUsage(USAGE_KEY))
-  const limitReached = !isPremium && usedToday >= FREE_LIMITS.yesNoPerDay
-  const limitText = `${FREE_LIMITS.yesNoPerDay} ${pluralLt(FREE_LIMITS.yesNoPerDay, ['klausimas', 'klausimai', 'klausimų'])} per dieną`
+  const [usedThisWeek, setUsedThisWeek] = useState(() => getUsage(USAGE_KEY, localWeekKey()))
+  const limitReached = !isPremium && usedThisWeek >= FREE_LIMITS.yesNoPerWeek
+  const limitText = FREE_PLAN_TEXT.yesNo
 
   const handleDrawRune = async () => {
     if (runes.length === 0 || !question.trim() || limitReached) return
@@ -68,7 +68,7 @@ export function YesNoRune() {
       const answer = getAnswer(rune, orientation)
       setResult({ rune, orientation, answer })
       trackYesNo(answer)
-      if (!isPremium) setUsedToday(addDailyUsage(USAGE_KEY))
+      if (!isPremium) setUsedThisWeek(addUsage(USAGE_KEY, localWeekKey()))
     }
 
     setIsDrawing(false)
@@ -108,13 +108,13 @@ export function YesNoRune() {
           </p>
         </motion.div>
 
-        {/* Dienos riba pasiekta */}
+        {/* Savaitės riba pasiekta */}
         {!result && !isDrawing && limitReached && (
           <PremiumPaywall
             inline
             reason="limit_reached"
-            title="Šiandienos klausimas jau užduotas"
-            description={`Nemokamai – ${limitText}. Grįžkite rytoj arba gaukite Premium ir klauskite runų neribotai.`}
+            title="Šios savaitės klausimas jau užduotas"
+            description={`Nemokamai – ${limitText}. Grįžkite pirmadienį arba gaukite Premium ir klauskite runų neribotai.`}
           />
         )}
 

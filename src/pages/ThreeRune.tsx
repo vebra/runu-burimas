@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { usePremium } from '../hooks/usePremium'
 import { useRunes, useDivinations } from '../hooks/useRunes'
-import { useMonthlyDivinationCount } from '../hooks/useMonthlyDivinationCount'
+import { useDivinationCount } from '../hooks/useDivinationCount'
 import { useToast } from '../hooks/useToast'
 import { useSEO } from '../hooks/useSEO'
 import { trackThreeRune } from '../lib/analytics'
@@ -18,8 +18,9 @@ import { RuneLoader } from '../components/common/RuneLoader'
 import { PremiumPaywall } from '../components/premium/PremiumPaywall'
 import { ThreeRuneResult } from '../components/reading/ThreeRuneResult'
 import { FREE_LIMITS } from '../config/access'
+import { FREE_PLAN_TEXT } from '../config/freePlanText'
 import { THREE_RUNE_LABELS, THREE_RUNE_POSITIONS, type ThreeRuneDraw } from '../utils/threeRune'
-import { pluralLt } from '../utils/plural'
+import { addUsage, getUsage, LIFETIME } from '../utils/freeQuota'
 
 export function ThreeRune() {
   useSEO({
@@ -38,7 +39,7 @@ export function ThreeRune() {
   const { isPremium, loading: premiumLoading } = usePremium()
   const { runes, loading: runesLoading, getRandomOrientation } = useRunes()
   const { saveThreeRuneSpread, updateDivinationNotes } = useDivinations()
-  const monthly = useMonthlyDivinationCount('three_rune', !isPremium)
+  const past = useDivinationCount('three_rune', !isPremium)
   const toast = useToast()
 
   const [question, setQuestion] = useState('')
@@ -51,10 +52,12 @@ export function ThreeRune() {
   const [divinationId, setDivinationId] = useState<string | null>(null)
   // Šios sesijos būrimai – kad riba galiotų ir tada, kai įrašas dar neišsaugotas
   const [doneThisSession, setDoneThisSession] = useState(0)
+  // Skaitiklis naršyklėje – kad riba galiotų ir ištrynus būrimą iš istorijos
+  const usageKey = `three_rune:${user?.id ?? 'anon'}`
 
-  const limit = FREE_LIMITS.threeRunePerMonth
-  const limitText = `${limit} ${pluralLt(limit, ['būrimas', 'būrimai', 'būrimų'])} per mėnesį`
-  const limitReached = !isPremium && Math.max(monthly.count, doneThisSession) >= limit
+  const limit = FREE_LIMITS.threeRuneTotal
+  const limitText = FREE_PLAN_TEXT.threeRune
+  const limitReached = !isPremium && Math.max(past.count, doneThisSession, getUsage(usageKey, LIFETIME)) >= limit
 
   const drawRunes = async () => {
     if (runes.length < 3 || limitReached) return
@@ -103,6 +106,7 @@ export function ThreeRune() {
     if (allRevealed && !spreadComplete) {
       setSpreadComplete(true)
       setDoneThisSession(n => n + 1)
+      if (!isPremium) addUsage(usageKey, LIFETIME)
       trackThreeRune()
       saveSpread()
     }
@@ -129,7 +133,7 @@ export function ThreeRune() {
     setDivinationId(null)
   }
 
-  if (runesLoading || premiumLoading || monthly.loading) {
+  if (runesLoading || premiumLoading || past.loading) {
     return <RuneLoader symbol="ᚦ" color="text-purple-400" />
   }
 
@@ -158,18 +162,18 @@ export function ThreeRune() {
             inline
             reason="signup_required"
             title="Būrimas registruotiems nariams"
-            description={`Sukurkite nemokamą paskyrą ir gaukite ${limitText} – arba rinkitės Premium ir burkite neribotai.`}
+            description={`Sukurkite nemokamą paskyrą – joje jūsų laukia ${limitText}. Arba rinkitės Premium ir burkite neribotai.`}
             secondary={{ to: '/prisijungti', label: 'Sukurti nemokamą paskyrą' }}
           />
         )}
 
-        {/* Mėnesio riba pasiekta */}
+        {/* Nemokamas išbandymas panaudotas */}
         {showStart && user && limitReached && (
           <PremiumPaywall
             inline
             reason="limit_reached"
-            title="Šio mėnesio nemokamas būrimas panaudotas"
-            description={`Nemokamame plane – ${limitText}. Gaukite Premium ir traukite tris runas kada tik norite.`}
+            title="Nemokamas būrimas jau panaudotas"
+            description={`Nemokamame plane – ${limitText} išbandymui. Gaukite Premium ir traukite tris runas kada tik norite.`}
           />
         )}
 
@@ -202,7 +206,7 @@ export function ThreeRune() {
             </motion.div>
             {!isPremium && (
               <p className="mt-4 text-center text-sm text-gray-400">
-                Nemokamai – {limitText}.{' '}
+                Nemokamame plane – {limitText} išbandymui.{' '}
                 <Link to="/premium" className="font-semibold text-amber-400 hover:text-amber-300">
                   Neribotai su Premium
                 </Link>

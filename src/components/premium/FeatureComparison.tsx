@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion'
 import { Check, X } from 'lucide-react'
-import { FREE_LIMITS } from '../../config/access'
-import { pluralLt } from '../../utils/plural'
+import { FREE_PLAN_TEXT } from '../../config/freePlanText'
 
 interface Row {
   name: string
@@ -14,14 +13,10 @@ const ROWS: Row[] = [
   { name: 'Kasdienė Runa', free: true },
   { name: 'Runų Biblioteka ir Konverteris', free: true },
   { name: 'Gimimo runa (horoskopas)', free: true },
-  { name: 'Taip/Ne Būrimas', free: `${FREE_LIMITS.yesNoPerDay} per dieną`, premium: 'Neribotai' },
-  { name: 'Trijų Runų Būrimas', free: `${FREE_LIMITS.threeRunePerMonth} per mėnesį`, premium: 'Neribotai' },
-  {
-    name: 'Runų Dienoraštis',
-    free: `${FREE_LIMITS.journalEntriesPerMonth} ${pluralLt(FREE_LIMITS.journalEntriesPerMonth, ['įrašas', 'įrašai', 'įrašų'])} per mėn.`,
-    premium: 'Neribotai',
-  },
-  { name: 'Būrimų istorija', free: `${FREE_LIMITS.historyItems} naujausi`, premium: 'Visa' },
+  { name: 'Taip/Ne Būrimas', free: FREE_PLAN_TEXT.yesNoShort, premium: 'Neribotai' },
+  { name: 'Trijų Runų Būrimas', free: FREE_PLAN_TEXT.threeRuneShort, premium: 'Neribotai' },
+  { name: 'Būrimų istorija', free: FREE_PLAN_TEXT.historyShort, premium: 'Visa' },
+  { name: 'Runų Dienoraštis', free: false },
   { name: '5 Runų Kryžius', free: false },
   { name: '7 Runų Gyvenimo Žemėlapis', free: false },
   { name: 'Meilės Būrimas', free: false },

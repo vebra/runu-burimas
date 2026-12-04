@@ -90,14 +90,17 @@ Visos nemokamo plano ribos ir rodomos kainos yra viename faile – `src/config/a
 | Funkcija | Nemokamai | Premium |
 |---|---|---|
 | Kasdienė runa, biblioteka, konverteris, gimimo runa | ✔ | ✔ |
-| Taip/Ne būrimas | 1 per dieną | neribotai |
-| Trijų runų būrimas | 1 per mėnesį (tik registruotiems) | neribotai |
-| Dienoraštis | 1 įrašas per mėnesį | neribotai |
-| Būrimų istorija | 3 naujausi įrašai | visa |
-| 5 / 7 runų, Meilės būrimas, Keltų Kryžius, horoskopo prognozės, AI | ✖ | ✔ |
+| Taip/Ne būrimas | 1 per savaitę | neribotai |
+| Trijų runų būrimas | 1 kartą iš viso (tik registruotiems) | neribotai |
+| Būrimų istorija | 1 naujausias įrašas | visa |
+| Dienoraštis (nauji įrašai), 5 / 7 runų, Meilės būrimas, Keltų Kryžius, horoskopo prognozės, AI | ✖ | ✔ |
 
 Pakeitus skaičius `FREE_LIMITS` objekte, automatiškai atsinaujina puslapiai, „paywall" tekstai,
-Premium palyginimo lentelė ir naudojimo sąlygos. Kainos (`PRICING`) turi sutapti su Stripe.
+Premium palyginimo lentelė ir naudojimo sąlygos.
+
+Prenumeratos planai aprašyti tame pačiame faile, `PLANS` sąraše. Kiekvieno plano kaina turi sutapti
+su Stripe kaina, kurios ID įrašytas šalia. Keičiant kainą, Stripe paskyroje sukuriama nauja kaina ir
+`PLANS` sąraše kartu pakeičiama suma bei ID. Planas be Stripe kainos ID svetainėje nerodomas.
 
 Ribos tikrinamos naršyklėje – jos skirtos nukreipti lankytoją į Premium, o ne apsaugoti duomenis.
 Tai, kas kainuoja pinigus (AI interpretacijos), turi tikrinti Premium būseną serveryje, Edge funkcijoje.

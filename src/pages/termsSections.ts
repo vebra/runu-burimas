@@ -1,6 +1,6 @@
 import { ScrollText, AlertTriangle, UserCheck, Ban, Scale, RefreshCw, Shield, Crown, CreditCard, type LucideIcon } from 'lucide-react'
-import { FREE_LIMITS, PRICING } from '../config/access'
-import { pluralLt } from '../utils/plural'
+import { ACTIVE_PLANS, formatEur, planSavingsPercent } from '../config/access'
+import { FREE_PLAN_TEXT } from '../config/freePlanText'
 
 /** Vienas naudojimo sąlygų skyrius; tekste **…** žymi paryškintą dalį */
 export interface TermsSection {
@@ -8,6 +8,12 @@ export interface TermsSection {
   title: string
   content: string
 }
+
+/** Planų sąrašas sąlygoms, pvz. „• **Metinis** – €79.99 kas metus (sutaupote ~33%)" */
+const PLAN_LINES = ACTIVE_PLANS.map((plan) => {
+  const savings = planSavingsPercent(plan)
+  return `• **${plan.name}** – ${formatEur(plan.amount)} kas ${plan.periodAcc}${savings > 0 ? ` (sutaupote ~${savings}%)` : ''}`
+}).join('\n')
 
 /** Naudojimo sąlygų skyriai – ribos ir kainos imamos iš `config/access` */
 export const termsSections: TermsSection[] = [
@@ -23,10 +29,9 @@ export const termsSections: TermsSection[] = [
 • **Runų Horoskopas** – gimimo runos apskaičiavimas
 
 **Ribotai nemokamos funkcijos (neribotai su Premium prenumerata):**
-• **Taip/Ne būrimas** – ${FREE_LIMITS.yesNoPerDay} ${pluralLt(FREE_LIMITS.yesNoPerDay, ['klausimas', 'klausimai', 'klausimų'])} per dieną
-• **Trys Runos** – ${FREE_LIMITS.threeRunePerMonth} ${pluralLt(FREE_LIMITS.threeRunePerMonth, ['būrimas', 'būrimai', 'būrimų'])} per kalendorinį mėnesį (registruotiems nariams)
-• **Runų Dienoraštis** – ${FREE_LIMITS.journalEntriesPerMonth} ${pluralLt(FREE_LIMITS.journalEntriesPerMonth, ['įrašas', 'įrašai', 'įrašų'])} per kalendorinį mėnesį
-• **Būrimų istorija** – matomi ${FREE_LIMITS.historyItems} naujausi įrašai
+• **Taip/Ne būrimas** – ${FREE_PLAN_TEXT.yesNo} (kalendorinė savaitė, nuo pirmadienio)
+• **Trys Runos** – ${FREE_PLAN_TEXT.threeRune} išbandymui (vieną kartą, registruotiems nariams)
+• **Būrimų istorija** – ${FREE_PLAN_TEXT.history}
 
 **Tik su Premium prenumerata:**
 • **5 Runų Kryžius** – situacijos analizė
@@ -34,9 +39,10 @@ export const termsSections: TermsSection[] = [
 • **Meilės Būrimas** – 5 runų santykių analizė
 • **Keltų Kryžius** – išsamus 10 runų būrimas
 • **Runų Horoskopas** – savaitinės, mėnesinės ir metinės prognozės
+• **Runų Dienoraštis** – nauji įrašai ir statistika (anksčiau parašyti įrašai lieka matomi)
 • **AI interpretacijos** – išsamios būrimų analizės
 
-Nemokamo plano ribos atsinaujina atitinkamai kiekvieną dieną arba kiekvieno kalendorinio mėnesio pradžioje. Nepanaudoti būrimai neperkeliami.
+Savaitės riba atsinaujina kiekvieną pirmadienį. Nepanaudoti būrimai neperkeliami, o vienkartinis išbandymas neatsinaujina.
 
 Paslauga teikiama **pramogos ir savirefleksijos** tikslais. Runų būrimai nėra ir neturėtų būti laikomi profesionalia konsultacija.`
   },
@@ -118,13 +124,13 @@ Jūs **negalite**:
     title: '7. Premium prenumerata',
     content: `**Nemokamas planas:**
 • Nemokamos ir ribotai nemokamos funkcijos išvardytos **1 skyriuje**
-• Mėnesio ribos atsinaujina kiekvieno **kalendorinio mėnesio 1 d.**, dienos ribos – kiekvieną dieną
+• Savaitės riba atsinaujina kiekvieną **pirmadienį**; vienkartinis išbandymas **neatsinaujina**
 • Nepanaudoti būrimai **neperkeliami**
-• 5 Runų Kryžius, 7 Runų Žemėlapis, Meilės Būrimas, Keltų Kryžius, horoskopo prognozės ir AI interpretacijos nemokamame plane **neprieinami**
+• 5 Runų Kryžius, 7 Runų Žemėlapis, Meilės Būrimas, Keltų Kryžius, horoskopo prognozės, nauji dienoraščio įrašai ir AI interpretacijos nemokamame plane **neprieinami**
 
 **Prenumeratos planai:**
-• **Mėnesinis** – ${PRICING.monthly.label}/mėn, atnaujinamas automatiškai
-• **Metinis** – ${PRICING.yearly.label}/metai (sutaupote ~33%)
+${PLAN_LINES}
+• Visi planai atnaujinami **automatiškai** kiekvieno periodo pabaigoje, kol prenumeratos neatšaukiate
 • Prenumerata suteikia **neribotą** prieigą prie visų premium funkcijų
 
 **Mokėjimas:**

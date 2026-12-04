@@ -140,7 +140,7 @@ export function JournalCalendar({
           }}
         >
           <Lock className="w-5 h-5 text-amber-400 mx-auto mb-2" />
-          <p className="text-gray-400 text-xs mb-2">Statistika ir neriboti įrašai su Premium</p>
+          <p className="text-gray-400 text-xs mb-2">Nauji įrašai ir statistika – su Premium</p>
           <Link
             to="/premium"
             className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 text-xs font-semibold transition-colors"

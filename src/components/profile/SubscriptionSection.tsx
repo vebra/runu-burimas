@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Crown, Settings } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { planLabel } from '../../config/access'
 import type { Subscription } from '../../types/database'
 
 interface SubscriptionSectionProps {
@@ -9,13 +10,6 @@ interface SubscriptionSectionProps {
   premiumLoading: boolean
   portalLoading: boolean
   onManageSubscription: () => void
-}
-
-const PLAN_LABELS: Record<string, string> = {
-  monthly: 'Mėnesinis',
-  yearly: 'Metinis',
-  admin: 'Aktyvavimo kodas',
-  promo: 'Aktyvavimo kodas',
 }
 
 /** Prenumeratos blokas: Premium narystės būsena arba kvietimas įsigyti Premium */
@@ -53,7 +47,7 @@ export function SubscriptionSection({ isPremium, subscription, premiumLoading, p
           <div className="flex justify-between text-sm">
             <span className="text-gray-400">Planas:</span>
             <span className="text-white font-medium">
-              {PLAN_LABELS[subscription.plan_type ?? ''] ?? 'Premium'}
+              {planLabel(subscription)}
             </span>
           </div>
           {subscription.current_period_end && (

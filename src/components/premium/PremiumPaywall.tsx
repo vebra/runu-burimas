@@ -3,7 +3,8 @@ import { motion } from 'framer-motion'
 import { Crown, Sparkles, Lock, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { trackPaywallView } from '../../lib/analytics'
-import { PREMIUM_BENEFITS, PRICING } from '../../config/access'
+import { PREMIUM_BENEFITS } from '../../config/access'
+import { PriceFrom } from './PriceFrom'
 
 interface PremiumPaywallProps {
   title?: string
@@ -93,8 +94,7 @@ export function PremiumPaywall({
         </div>
 
         <p className="text-gray-400 text-sm sm:text-base">
-          Nuo <span className="text-green-400 font-semibold">{PRICING.yearly.perMonthLabel}/mėn</span> mokant už metus arba{' '}
-          <span className="text-amber-400 font-semibold">{PRICING.monthly.label}/mėn</span>. Atšaukite bet kada.
+          <PriceFrom /> Atšaukite bet kada.
         </p>
       </motion.div>
     </div>

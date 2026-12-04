@@ -33,18 +33,26 @@ function writeAll(map: UsageMap) {
   }
 }
 
-/** Kiek kartų funkcija panaudota šiandien */
-export function getDailyUsage(key: string): number {
-  const entry = readAll()[key]
-  return entry && entry.period === localDateKey() ? entry.count : 0
+/** Einamosios kalendorinės savaitės (nuo pirmadienio) raktas – savaitinėms riboms */
+export function localWeekKey(date = new Date()): string {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7))
+  return `W${localDateKey(monday)}`
 }
 
-/** Padidina šiandienos skaitiklį ir grąžina naują reikšmę */
-export function addDailyUsage(key: string): number {
+/** Periodas vienkartinėms riboms – jis niekada nesikeičia, todėl skaitiklis neatsinaujina */
+export const LIFETIME = 'lifetime'
+
+/** Kiek kartų funkcija panaudota per nurodytą periodą (pvz. `localWeekKey()`) */
+export function getUsage(key: string, period: string): number {
+  const entry = readAll()[key]
+  return entry && entry.period === period ? entry.count : 0
+}
+
+/** Padidina nurodyto periodo skaitiklį ir grąžina naują reikšmę */
+export function addUsage(key: string, period: string): number {
   const map = readAll()
-  const today = localDateKey()
-  const current = map[key]?.period === today ? map[key].count : 0
-  map[key] = { period: today, count: current + 1 }
+  const current = map[key]?.period === period ? map[key].count : 0
+  map[key] = { period, count: current + 1 }
   writeAll(map)
   return current + 1
 }

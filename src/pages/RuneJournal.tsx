@@ -14,14 +14,13 @@ import { RuneLoader } from '../components/common/RuneLoader'
 import { JournalCalendar } from '../components/journal/JournalCalendar'
 import { JournalEditor } from '../components/journal/JournalEditor'
 import { JournalRecentEntries } from '../components/journal/JournalRecentEntries'
-import { FREE_ENTRIES_PER_MONTH, FREE_ENTRIES_TEXT } from '../components/journal/journalData'
 import type { Rune, JournalEntry } from '../types/database'
 import { localDateKey } from '../utils/freeQuota'
 
 export function RuneJournal() {
   const { user } = useAuth()
   const { runes, loading: runesLoading } = useRunes()
-  const { isPremium } = usePremium()
+  const { isPremium, loading: premiumLoading } = usePremium()
   const { entries, loading, saving, fetchEntries, fetchEntry, saveEntry, deleteEntry, getMonthEntries, getStats } = useJournal()
   const toast = useToast()
 
@@ -35,7 +34,6 @@ export function RuneJournal() {
   const [stats, setStats] = useState<JournalStats | null>(null)
   const [showStats, setShowStats] = useState(false)
   const [currentEntry, setCurrentEntry] = useState<JournalEntry | null>(null)
-  const [monthEntriesCount, setMonthEntriesCount] = useState(0)
 
   useSEO({
     title: 'Runų Dienoraštis',
@@ -103,21 +101,16 @@ export function RuneJournal() {
     const month = calendarMonth.getMonth() + 1
     const data = await getMonthEntries(user.id, year, month)
     setMonthEntries(data)
-
-    // Count entries this month for free limit
-    const now = new Date()
-    if (year === now.getFullYear() && month === now.getMonth() + 1) {
-      setMonthEntriesCount(data.length)
-    }
   }
 
-  const isAtFreeLimit = !isPremium && monthEntriesCount >= FREE_ENTRIES_PER_MONTH && !currentEntry
+  // Nauji įrašai – tik su Premium. Anksčiau parašyti įrašai nemokamame plane lieka matomi ir redaguojami.
+  const isLocked = !isPremium && !currentEntry
 
   const handleSave = async () => {
     if (!user || !content.trim()) return
 
-    if (isAtFreeLimit) {
-      toast.error(`Nemokamame plane – ${FREE_ENTRIES_TEXT}. Gaukite Premium neribotiems įrašams!`)
+    if (isLocked) {
+      toast.error('Nauji dienoraščio įrašai – tik su Premium.')
       return
     }
 
@@ -171,7 +164,7 @@ export function RuneJournal() {
     )
   }
 
-  if (runesLoading || loading) return <RuneLoader symbol="ᛈ" />
+  if (runesLoading || loading || premiumLoading) return <RuneLoader symbol="ᛈ" />
 
   return (
     <div className="px-4" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 'clamp(2rem, 5vw, 3.5rem)', paddingBottom: '6rem' }}>
@@ -194,7 +187,7 @@ export function RuneJournal() {
           </p>
           {!isPremium && (
             <p className="text-amber-400/70 text-sm">
-              Nemokamas planas: {FREE_ENTRIES_TEXT} (panaudota {Math.min(monthEntriesCount, FREE_ENTRIES_PER_MONTH)}/{FREE_ENTRIES_PER_MONTH})
+              Nauji dienoraščio įrašai – su Premium. Ankstesni jūsų įrašai lieka matomi.
             </p>
           )}
         </motion.div>
@@ -237,7 +230,7 @@ export function RuneJournal() {
               onShowRunePickerChange={setShowRunePicker}
               content={content}
               onContentChange={setContent}
-              isAtFreeLimit={isAtFreeLimit}
+              locked={isLocked}
               saving={saving}
               onSave={handleSave}
               onDelete={handleDelete}

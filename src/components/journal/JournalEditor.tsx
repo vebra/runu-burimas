@@ -3,7 +3,7 @@ import { Save, Trash2, Calendar, Lock, Crown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../common/Button'
 import type { Rune, JournalEntry } from '../../types/database'
-import { MOODS, FREE_ENTRIES_TEXT } from './journalData'
+import { MOODS } from './journalData'
 
 interface JournalEditorProps {
   selectedDate: string
@@ -17,7 +17,8 @@ interface JournalEditorProps {
   onShowRunePickerChange: (show: boolean) => void
   content: string
   onContentChange: (content: string) => void
-  isAtFreeLimit: boolean
+  /** Naujas įrašas nemokamame plane – vietoj redaktoriaus rodomas kvietimas į Premium */
+  locked: boolean
   saving: boolean
   onSave: () => void
   onDelete: () => void
@@ -36,7 +37,7 @@ export function JournalEditor({
   onShowRunePickerChange,
   content,
   onContentChange,
-  isAtFreeLimit,
+  locked,
   saving,
   onSave,
   onDelete,
@@ -71,7 +72,7 @@ export function JournalEditor({
       </div>
 
       {/* Nuotaikos pasirinkimas */}
-      <div className="mb-4">
+      {!locked && <div className="mb-4">
         <label className="text-gray-400 text-sm mb-2 block">Nuotaika</label>
         <div className="flex flex-wrap gap-2">
           {MOODS.map(m => (
@@ -89,10 +90,10 @@ export function JournalEditor({
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Runos pasirinkimas */}
-      <div className="mb-4">
+      {!locked && <div className="mb-4">
         <label className="text-gray-400 text-sm mb-2 block">Dienos runa</label>
         {selectedRune ? (
           <div className="flex items-center gap-3">
@@ -142,12 +143,12 @@ export function JournalEditor({
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </div>}
 
-      {/* Teksto redaktorius arba nemokamo plano ribos kortelė */}
+      {/* Teksto redaktorius arba kvietimas į Premium */}
       <div className="mb-4">
-        <label className="text-gray-400 text-sm mb-2 block">Jūsų mintys</label>
-        {isAtFreeLimit ? (
+        {!locked && <label className="text-gray-400 text-sm mb-2 block">Jūsų mintys</label>}
+        {locked ? (
           <div
             className="rounded-xl text-center"
             style={{
@@ -158,10 +159,10 @@ export function JournalEditor({
           >
             <Lock className="w-10 h-10 text-amber-400 mx-auto mb-3" />
             <h3 className="text-white font-cinzel font-bold text-lg mb-2">
-              Pasiektas nemokamas limitas
+              Dienoraštis – Premium funkcija
             </h3>
             <p className="text-gray-400 text-sm mb-4">
-              Nemokamame plane – {FREE_ENTRIES_TEXT}. Gaukite Premium ir rašykite kasdien be apribojimų.
+              Šiai dienai įrašo dar nėra. Gaukite Premium ir rašykite kasdien be apribojimų.
             </p>
             <Link
               to="/premium"
@@ -183,7 +184,7 @@ export function JournalEditor({
       </div>
 
       {/* Išsaugojimo mygtukas */}
-      {!isAtFreeLimit && (
+      {!locked && (
         <div className="flex items-center justify-between">
           <Button
             onClick={onSave}

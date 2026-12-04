@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Crown, Check, ArrowRight } from 'lucide-react'
 import { usePremium } from '../../hooks/usePremium'
-import { PRICING } from '../../config/access'
+import { BEST_VALUE_PLAN, formatEur, pricePerMonth } from '../../config/access'
 
 const HIGHLIGHTS = [
   'Neriboti Taip/Ne ir Trijų runų būrimai',
@@ -14,7 +14,7 @@ const HIGHLIGHTS = [
 /** Premium pasiūlymas pradžios puslapyje (Premium nariams nerodomas) */
 export function PremiumTeaser() {
   const { isPremium, loading } = usePremium()
-  if (isPremium || loading) return null
+  if (isPremium || loading || !BEST_VALUE_PLAN) return null
 
   return (
     <section className="px-5 py-12 sm:px-6 md:py-16" aria-labelledby="premium-teaser-title">
@@ -46,8 +46,8 @@ export function PremiumTeaser() {
 
         <div className="flex min-w-0 flex-col items-center text-center">
           <p className="text-gray-300">nuo</p>
-          <p className="number-display text-5xl text-amber-300 sm:text-6xl">{PRICING.yearly.perMonthLabel}</p>
-          <p className="mt-1 text-gray-300">per mėnesį, mokant už metus</p>
+          <p className="number-display text-5xl text-amber-300 sm:text-6xl">{formatEur(pricePerMonth(BEST_VALUE_PLAN))}</p>
+          <p className="mt-1 text-gray-300">per mėnesį, mokant už {BEST_VALUE_PLAN.periodAcc}</p>
           <Link
             to="/premium"
             className="group mt-6 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-amber-500 via-amber-400 to-yellow-500 px-4 py-4 text-base font-bold sm:gap-3 sm:px-8 sm:text-lg text-gray-900 transition-colors duration-300 hover:from-amber-400 hover:via-yellow-400 hover:to-amber-400 sm:w-auto"

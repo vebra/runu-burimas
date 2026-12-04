@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Lock, Crown } from 'lucide-react'
-import { FREE_LIMITS } from '../../config/access'
+import { FREE_PLAN_TEXT } from '../../config/freePlanText'
 import { pluralLt } from '../../utils/plural'
 
 /** Užrakinta kortelė „Dar N įrašų" – kvietimas įsigyti Premium pilnai istorijai */
@@ -18,7 +18,7 @@ export function HistoryLockedCard({ lockedCount }: { lockedCount: number }) {
         Dar {lockedCount} {pluralLt(lockedCount, ['įrašas', 'įrašai', 'įrašų'])} jūsų istorijoje
       </h3>
       <p className="mb-4 text-sm text-gray-400">
-        Nemokamame plane matomi {FREE_LIMITS.historyItems} naujausi įrašai. Visa būrimų istorija – su Premium.
+        Nemokamame plane {FREE_PLAN_TEXT.history}. Visa būrimų istorija – su Premium.
       </p>
       <Link
         to="/premium"

@@ -1,29 +1,26 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Crown, ArrowRight } from 'lucide-react'
+import { Crown, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { usePremium } from '../hooks/usePremium'
 import { useSEO } from '../hooks/useSEO'
 import { useToast } from '../hooks/useToast'
-import { PricingCard } from '../components/premium/PricingCard'
+import { PlanSelector } from '../components/premium/PlanSelector'
 import { FeatureComparison } from '../components/premium/FeatureComparison'
 import { PremiumFaq } from '../components/premium/PremiumFaq'
 import { PremiumActive } from '../components/premium/PremiumActive'
 import { ActivationCode } from '../components/premium/ActivationCode'
-import { PREMIUM_BENEFITS, PRICING } from '../config/access'
+import { ACTIVE_PLANS, BEST_VALUE_PLAN, PREMIUM_BENEFITS, formatEur, pricePerMonth, type Plan } from '../config/access'
 import { trackPremiumPageView, trackCheckoutStarted, trackSubscriptionCreated } from '../lib/analytics'
 
-// Stripe kainų ID – turi sutapti su Stripe paskyra
-const STRIPE_PRICES = {
-  monthly: import.meta.env.VITE_STRIPE_MONTHLY_PRICE_ID || 'price_1SxB5uCrkUOUgzqjCcVu0scW',
-  yearly: import.meta.env.VITE_STRIPE_YEARLY_PRICE_ID || 'price_1SxB8UCrkUOUgzqjLVUKgcEs',
-}
+const PLAN_AMOUNTS = ACTIVE_PLANS.map((plan) => plan.amount)
+const PRICE_FROM = BEST_VALUE_PLAN ? ` Premium narystė nuo ${formatEur(pricePerMonth(BEST_VALUE_PLAN))}/mėn.` : ''
 
 export function Premium() {
   useSEO({
     title: 'Premium Narystė',
-    description: `Atrakinkite visas Runų Būrimo funkcijas — neriboti būrimai, Keltų Kryžius, Meilės Būrimas, AI interpretacijos ir daugiau. Premium narystė nuo ${PRICING.yearly.perMonthLabel}/mėn.`,
+    description: `Atrakinkite visas Runų Būrimo funkcijas — neriboti būrimai, Keltų Kryžius, Meilės Būrimas, AI interpretacijos ir daugiau.${PRICE_FROM}`,
     keywords: 'premium būrimas, runų premium, keltų kryžius, meilės būrimas, 5 runų kryžius, 7 runų žemėlapis, AI interpretacija, runų prenumerata',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -33,9 +30,9 @@ export function Premium() {
       offers: {
         '@type': 'AggregateOffer',
         priceCurrency: 'EUR',
-        lowPrice: PRICING.monthly.amount,
-        highPrice: PRICING.yearly.amount,
-        offerCount: 2,
+        lowPrice: Math.min(...PLAN_AMOUNTS).toFixed(2),
+        highPrice: Math.max(...PLAN_AMOUNTS).toFixed(2),
+        offerCount: ACTIVE_PLANS.length,
       },
     },
   })
@@ -71,15 +68,15 @@ export function Premium() {
     }
   }, [searchParams, toast, navigate, verifySession])
 
-  const handleSubscribe = async (priceId: string) => {
+  const handleSubscribe = async (plan: Plan) => {
     if (!user) {
       toast.info('Prisijunkite arba sukurkite paskyrą, kad galėtumėte prenumeruoti')
       navigate('/prisijungti')
       return
     }
 
-    trackCheckoutStarted(priceId === STRIPE_PRICES.yearly ? 'yearly' : 'monthly')
-    const url = await createCheckout(priceId)
+    trackCheckoutStarted(plan.id)
+    const url = await createCheckout(plan.stripePriceId)
     if (url) {
       window.location.href = url
     } else {
@@ -131,28 +128,28 @@ export function Premium() {
         </motion.div>
 
         {/* Kainos – pirmiausia, kad nereikėtų slinkti iki mygtuko */}
-        <div className="grid md:grid-cols-2 gap-8 sm:gap-8 mb-10 sm:mb-14">
-          <PricingCard
-            name="Metinis"
-            price={PRICING.yearly.label}
-            period="metai"
-            priceNote={`tik ${PRICING.yearly.perMonthLabel}/mėn`}
-            description="Geriausias pasiūlymas"
-            features={PREMIUM_BENEFITS}
-            priceId={STRIPE_PRICES.yearly}
-            isPopular
-            savings={PRICING.yearly.savings}
-            onSubscribe={handleSubscribe}
-          />
-          <PricingCard
-            name="Mėnesinis"
-            price={PRICING.monthly.label}
-            period="mėn"
-            description="Idealus išbandymui"
-            features={PREMIUM_BENEFITS}
-            priceId={STRIPE_PRICES.monthly}
-            onSubscribe={handleSubscribe}
-          />
+        <div className="grid items-start gap-6 md:grid-cols-[1.15fr_1fr] md:gap-8 mb-10 sm:mb-14">
+          <PlanSelector plans={ACTIVE_PLANS} onSubscribe={handleSubscribe} />
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="rounded-2xl border-2 border-purple-500/30 bg-purple-900/20 p-5 sm:p-7"
+          >
+            <div className="mb-4 flex items-center justify-center gap-2 sm:mb-5">
+              <Sparkles className="h-5 w-5 text-amber-400" aria-hidden="true" />
+              <h2 className="font-cinzel text-base font-semibold text-amber-300 sm:text-lg">Kiekvienas planas suteikia</h2>
+            </div>
+            <ul className="space-y-3 sm:space-y-3.5">
+              {PREMIUM_BENEFITS.map((benefit) => (
+                <li key={benefit} className="flex items-start gap-2.5 sm:gap-3">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-400 sm:h-5 sm:w-5" aria-hidden="true" />
+                  <span className="text-sm leading-normal text-gray-200 sm:text-base">{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
         </div>
 
         <FeatureComparison />

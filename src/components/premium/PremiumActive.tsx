@@ -1,14 +1,8 @@
 import { motion } from 'framer-motion'
 import { Crown } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { planLabel } from '../../config/access'
 import type { Subscription } from '../../types/database'
-
-const PLAN_LABELS: Record<string, string> = {
-  monthly: 'Mėnesinis',
-  yearly: 'Metinis',
-  admin: 'Aktyvavimo kodas',
-  promo: 'Aktyvavimo kodas',
-}
 
 const PREMIUM_READINGS = [
   { to: '/penkiu-runu-kryzius', emoji: '✨', label: '5 Runų Kryžius', className: 'bg-purple-900/30 border-purple-500/30 hover:border-purple-500/50' },
@@ -49,7 +43,7 @@ export function PremiumActive({ subscription, onManage }: PremiumActiveProps) {
           <dl className="space-y-3 text-gray-300 text-sm sm:text-base">
             <div className="flex justify-between gap-4">
               <dt>Planas:</dt>
-              <dd className="text-white font-semibold">{PLAN_LABELS[subscription.plan_type ?? ''] ?? 'Premium'}</dd>
+              <dd className="text-white font-semibold">{planLabel(subscription)}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>Būsena:</dt>

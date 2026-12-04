@@ -4,7 +4,7 @@ const FAQ = [
   {
     question: 'Kaip veikia prenumerata?',
     answer:
-      'Premium prenumerata suteikia neribotą prieigą prie visų būrimų, horoskopo prognozių, dienoraščio ir AI interpretacijų. Mokėjimas apdorojamas per saugų Stripe mokėjimų tinklą.',
+      'Premium prenumerata suteikia neribotą prieigą prie visų būrimų, horoskopo prognozių, dienoraščio ir AI interpretacijų. Pasirenkate mokėjimo periodą, o prenumerata atnaujinama automatiškai kiekvieno periodo pabaigoje, kol jos neatšaukiate. Mokėjimas apdorojamas per saugų Stripe mokėjimų tinklą.',
   },
   {
     question: 'Ar galiu atšaukti bet kada?',
@@ -19,7 +19,7 @@ const FAQ = [
   {
     question: 'Kas lieka nemokama?',
     answer:
-      'Kasdienė runa, runų biblioteka, konverteris ir gimimo runa lieka nemokami. Kiti būrimai nemokamame plane yra riboti – žr. palyginimo lentelę aukščiau.',
+      'Kasdienė runa, runų biblioteka, konverteris ir gimimo runa lieka nemokami. Taip/Ne ir Trijų runų būrimus nemokamai galima tik išbandyti – žr. palyginimo lentelę aukščiau.',
   },
 ]
 
