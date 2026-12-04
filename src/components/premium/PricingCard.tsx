@@ -7,7 +7,9 @@ interface PricingCardProps {
   price: string
   period: string
   description: string
-  features: string[]
+  features: readonly string[]
+  /** Papildoma eilutė po kaina, pvz. „tik €6.67/mėn" */
+  priceNote?: string
   priceId: string
   isPopular?: boolean
   savings?: string
@@ -20,6 +22,7 @@ export function PricingCard({
   period,
   description,
   features,
+  priceNote,
   priceId,
   isPopular = false,
   savings,
@@ -91,11 +94,12 @@ export function PricingCard({
           </span>
           <span className="text-gray-400 text-base sm:text-xl">/{period}</span>
         </div>
+        {priceNote && <p className="mt-2 text-sm font-semibold text-green-400 sm:text-base">{priceNote}</p>}
       </div>
 
       <ul className="space-y-2.5 sm:space-y-4 mb-6 sm:mb-8">
-        {features.map((feature, index) => (
-          <li key={index} className="flex items-start gap-2.5 sm:gap-3">
+        {features.map((feature) => (
+          <li key={feature} className="flex items-start gap-2.5 sm:gap-3">
             <Check className={`w-4 h-4 sm:w-5 sm:h-5 mt-0.5 shrink-0 ${isPopular ? 'text-amber-400' : 'text-purple-400'}`} />
             <span
               className="text-gray-300"

@@ -60,8 +60,8 @@ const routes = [
   },
   {
     path: '/horoskopas',
-    title: 'Rūnų Horoskopas',
-    description: 'Sužinokite savo gimimo rūną pagal gimimo datą. Atraskite ką Elder Futhark runos atskleidžia apie jūsų asmenybę.',
+    title: 'Runų Horoskopas',
+    description: 'Sužinokite savo gimimo runą pagal gimimo datą. Atraskite ką Elder Futhark runos atskleidžia apie jūsų asmenybę.',
   },
   {
     path: '/premium',

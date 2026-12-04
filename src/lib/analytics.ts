@@ -87,23 +87,10 @@ export function trackJournalEntry(mood: string | null, hasRune: boolean) {
 // ==========================================
 // PREMIUM FUNNEL
 // ==========================================
-export function trackPaywallView(source: string) {
+export function trackPaywallView(source: string, reason: 'premium_only' | 'limit_reached' | 'signup_required' = 'premium_only') {
   gtag('event', 'paywall_viewed', {
     source,
-  })
-}
-
-export function trackFreemiumQuotaExceeded(source: string) {
-  gtag('event', 'freemium_quota_exceeded', {
-    source,
-  })
-}
-
-export function trackFreemiumReading(divinationType: string, usedCount: number, remainingCount: number) {
-  gtag('event', 'freemium_reading_used', {
-    divination_type: divinationType,
-    used_count: usedCount,
-    remaining_count: remainingCount,
+    reason,
   })
 }
 

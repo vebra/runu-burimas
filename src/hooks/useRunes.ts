@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Rune, DailyRune, Divination, RuneSpread } from '../types/database'
 import { sanitizeNotes, sanitizeQuestion } from '../utils/sanitize'
+import { localDateKey } from '../utils/freeQuota'
 
 export function useRunes() {
   const [runes, setRunes] = useState<Rune[]>([])
@@ -58,7 +59,7 @@ export function useDailyRune() {
     try {
       setLoading(true)
       setError(null)
-      const today = new Date().toISOString().split('T')[0]
+      const today = localDateKey()
 
       const { data, error: fetchError } = await supabase
         .from('daily_runes')
@@ -84,7 +85,7 @@ export function useDailyRune() {
     runeId: string,
     orientation: string
   ) => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = localDateKey()
 
     const { data, error } = await supabase
       .from('daily_runes')

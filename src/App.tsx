@@ -10,6 +10,7 @@ import { CookieConsent } from './components/common/CookieConsent'
 import { ChatWidget } from './components/common/ChatWidget'
 import { PageTransition } from './components/common/PageTransition'
 import { useAuth, AuthProvider } from './hooks/useAuth'
+import { PremiumProvider } from './hooks/usePremium'
 import { usePageTracking } from './hooks/useAnalytics'
 
 // Lazy load pages for better performance
@@ -129,9 +130,11 @@ function AppContent() {
           </Suspense>
         </main>
         <Footer />
+        {/* Pokalbių mygtukas (z-40) tame pačiame sluoksnyje kaip antraštė ir slapukų juosta (z-50),
+            kad neuždengtų atidaryto meniu ir slapukų mygtukų */}
+        <ChatWidget />
         <CookieConsent />
       </div>
-      <ChatWidget />
     </div>
   )
 }
@@ -140,11 +143,13 @@ function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
-          <ToastProvider>
-            <AppContent />
-          </ToastProvider>
-        </BrowserRouter>
+        <PremiumProvider>
+          <BrowserRouter>
+            <ToastProvider>
+              <AppContent />
+            </ToastProvider>
+          </BrowserRouter>
+        </PremiumProvider>
       </AuthProvider>
     </ErrorBoundary>
   )

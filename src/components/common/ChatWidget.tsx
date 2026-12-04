@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, Component, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, Sparkles, RotateCcw } from 'lucide-react'
 import { useChatSupport } from '../../hooks/useChatSupport'
@@ -19,11 +18,12 @@ class ChatErrorBoundary extends Component<{ children: ReactNode }, { hasError: b
 }
 
 export function ChatWidget() {
-  return createPortal(
+  // Be portalo: mygtukas turi būti tame pačiame sluoksnyje kaip antraštė ir slapukų juosta,
+  // kad z-index tvarka (z-40 < z-50) veiktų ir jis jų neuždengtų.
+  return (
     <ChatErrorBoundary>
       <ChatWidgetInner />
-    </ChatErrorBoundary>,
-    document.body
+    </ChatErrorBoundary>
   )
 }
 
@@ -71,7 +71,7 @@ function ChatWidgetInner() {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center
+            className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full flex items-center justify-center
               bg-gradient-to-br from-purple-700 to-purple-900
               border-2 border-amber-500/40 shadow-lg shadow-purple-900/50
               cursor-pointer group"
@@ -95,7 +95,7 @@ function ChatWidgetInner() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed z-50 flex flex-col rounded-2xl overflow-hidden
+            className="fixed z-40 flex flex-col rounded-2xl overflow-hidden
               bg-gray-950/95 backdrop-blur-xl border border-amber-600/20
               shadow-2xl shadow-purple-900/30
               bottom-0 right-0 w-full h-[75vh] rounded-b-none

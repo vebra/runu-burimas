@@ -14,7 +14,7 @@ export function RuneLoader({
   const shouldReduceMotion = useReducedMotion()
 
   return (
-    <div className="min-h-screen flex items-center justify-center" role="status" aria-live="polite">
+    <div className="min-h-[calc(100svh-4rem)] flex items-center justify-center" role="status" aria-live="polite">
       <div className="flex flex-col items-center gap-4">
         <motion.div
           animate={shouldReduceMotion ? {} : { rotate: 360 }}

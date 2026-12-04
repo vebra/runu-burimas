@@ -2,36 +2,22 @@ import { motion } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
 import { usePremium } from '../hooks/usePremium'
 import { useSEO } from '../hooks/useSEO'
-import { useSpread, type PositionLabel } from '../hooks/useSpread'
-import { RuneCard } from '../components/common/RuneCard'
-import { AuthGate } from '../components/common/AuthGate'
+import { useSpread } from '../hooks/useSpread'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { PremiumPaywall } from '../components/premium/PremiumPaywall'
-import { FreemiumBanner } from '../components/premium/FreemiumBanner'
+import { SpreadQuestionForm } from '../components/spread/SpreadQuestionForm'
+import { SpreadDrawingAnimation } from '../components/spread/SpreadDrawingAnimation'
+import { SpreadInterpretationCard } from '../components/spread/SpreadInterpretationCard'
+import { SpreadBottomSection } from '../components/spread/SpreadBottomSection'
+import { SpreadPremiumLoading } from '../components/spread/SpreadPremiumLoading'
+import { CelticCrossHeader } from '../components/spread/CelticCrossHeader'
+import { CelticCrossLayout } from '../components/spread/CelticCrossLayout'
 import {
-  SpreadQuestionForm,
-  SpreadDrawingAnimation,
-  SpreadInterpretationCard,
-  SpreadBottomSection,
-  getRuneText,
-} from '../components/spread/SpreadComponents'
-
-type Position = 'present' | 'challenge' | 'past' | 'future' | 'above' | 'below' | 'advice' | 'external' | 'hopes' | 'outcome'
-
-const positionLabels: Record<Position, PositionLabel> = {
-  present: { label: 'Dabartis', description: 'Situacija dabar', emoji: '🎯' },
-  challenge: { label: 'Iššūkis', description: 'Kliūtis ar konfliktas', emoji: '⚔️' },
-  past: { label: 'Praeitis', description: 'Įvykiai vedę į dabartį', emoji: '📜' },
-  future: { label: 'Ateitis', description: 'Artimiausia ateitis', emoji: '🔮' },
-  above: { label: 'Virš', description: 'Geriausias įmanomas rezultatas', emoji: '⭐' },
-  below: { label: 'Po', description: 'Pasąmonė, paslėpti veiksniai', emoji: '🌙' },
-  advice: { label: 'Patarimas', description: 'Kaip elgtis', emoji: '💡' },
-  external: { label: 'Išoriniai veiksniai', description: 'Aplinka, kiti žmonės', emoji: '🌍' },
-  hopes: { label: 'Viltys/Baimės', description: 'Vidiniai lūkesčiai', emoji: '💭' },
-  outcome: { label: 'Rezultatas', description: 'Galutinis rezultatas', emoji: '🏆' },
-}
-
-const POSITIONS: Position[] = ['present', 'challenge', 'past', 'future', 'above', 'below', 'advice', 'external', 'hopes', 'outcome']
+  CELTIC_CROSS_LABELS,
+  CELTIC_CROSS_POSITIONS,
+  type CelticCrossPosition,
+} from '../components/spread/celticCrossData'
+import { getRuneText } from '../utils/runeText'
 
 export function CelticCross() {
   useSEO({
@@ -46,34 +32,20 @@ export function CelticCross() {
       isPartOf: { '@type': 'WebApplication', name: 'Runų Būrimas' },
     },
   })
-  const { isPremium, loading: premiumLoading, freemiumQuota } = usePremium()
+  const { isPremium, loading: premiumLoading } = usePremium()
 
-  const spread = useSpread<Position>({
-    positions: POSITIONS,
+  const spread = useSpread<CelticCrossPosition>({
+    positions: CELTIC_CROSS_POSITIONS,
     divinationType: 'celtic_cross',
     drawDelay: 3000,
-    freemium: !isPremium ? { usedCount: freemiumQuota.usedCount, remainingCount: freemiumQuota.remainingCount } : undefined,
   })
 
-  if (!spread.user) {
-    return <AuthGate message="Norėdami atlikti Keltų Kryžiaus būrimą, turite prisijungti." />
-  }
-
   if (premiumLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <motion.div
-          animate={{ scale: [1, 1.2, 1] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="text-6xl text-amber-400"
-        >
-          🔮
-        </motion.div>
-      </div>
-    )
+    return <SpreadPremiumLoading emoji="🔮" colorClass="text-amber-400" />
   }
 
-  if (!isPremium && freemiumQuota.isQuotaExceeded) {
+  // Šis būrimas – tik Premium nariams (ir neprisijungusiems rodomas tas pats langas)
+  if (!isPremium) {
     return (
       <PremiumPaywall
         title="Keltų Kryžius"
@@ -85,7 +57,6 @@ export function CelticCross() {
           'Viltys, baimės ir galutinis rezultatas',
           'AI interpretacijos',
         ]}
-        quotaExceeded
       />
     )
   }
@@ -94,60 +65,12 @@ export function CelticCross() {
     return <RuneLoader symbol="ᛟ" />
   }
 
-  const handleRequestAI = () => spread.requestAIInterpretation(positionLabels, 'celtic_cross')
+  const handleRequestAI = () => spread.requestAIInterpretation(CELTIC_CROSS_LABELS, 'celtic_cross')
 
   return (
-    <div className="px-4 pb-24 w-full flex flex-col items-center" style={{ paddingTop: 'clamp(5rem, 12vw, 100px)' }}>
+    <div className="px-4 pb-24 w-full flex flex-col items-center" style={{ paddingTop: 'clamp(2rem, 5vw, 3.5rem)' }}>
       <div className="w-full flex flex-col items-center" style={{ maxWidth: '1200px' }}>
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full text-center flex flex-col items-center"
-          style={{ marginBottom: 'clamp(1.5rem, 4vw, 3rem)', gap: 'clamp(0.5rem, 2vw, 1rem)' }}
-        >
-          <div className="flex items-center justify-center gap-4">
-            <motion.span
-              className="text-4xl"
-              animate={{ y: [0, -8, 0], rotate: [0, 5, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            >
-              🔮
-            </motion.span>
-            <motion.h1
-              className="font-cinzel font-bold text-white tracking-wide uppercase"
-              style={{ fontSize: 'clamp(1.6rem, 6vw, 3rem)' }}
-              animate={{
-                textShadow: [
-                  "0 0 20px rgba(251, 191, 36, 0.3)",
-                  "0 0 40px rgba(251, 191, 36, 0.6)",
-                  "0 0 20px rgba(251, 191, 36, 0.3)"
-                ]
-              }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            >
-              Keltų Kryžius
-            </motion.h1>
-            <motion.span
-              className="text-4xl"
-              animate={{ y: [0, -8, 0], rotate: [0, -5, 5, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-            >
-              🔮
-            </motion.span>
-          </div>
-          <p className="font-cormorant italic text-gray-300" style={{ fontSize: 'clamp(1rem, 3vw, 1.75rem)' }}>
-            Išsamus 10 runų būrimas giliai situacijos analizei
-          </p>
-          <p className="text-amber-300" style={{ fontSize: 'clamp(0.8rem, 2.2vw, 1.05rem)' }}>
-            Praeitis, dabartis, ateitis + 7 papildomi aspektai
-          </p>
-        </motion.div>
-
-        {/* Freemium Banner */}
-        {!isPremium && !freemiumQuota.loading && (
-          <FreemiumBanner usedCount={freemiumQuota.usedCount} monthlyLimit={freemiumQuota.monthlyLimit} />
-        )}
+        <CelticCrossHeader />
 
         {/* Question Form */}
         {spread.drawnRunes.length === 0 && !spread.isDrawing && (
@@ -179,122 +102,11 @@ export function CelticCross() {
         {/* Drawn Runes */}
         {spread.drawnRunes.length > 0 && !spread.isDrawing && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {/* Celtic Cross Layout */}
-            <div className="flex flex-col lg:flex-row justify-center items-center lg:items-start gap-8 lg:gap-16" style={{ marginBottom: '5rem' }}>
-
-              {/* Cross section */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'auto auto auto',
-                gridTemplateRows: 'auto auto auto auto auto',
-                justifyItems: 'center',
-                alignItems: 'center',
-                gap: '8px',
-              }}>
-                {/* Row 1: Above */}
-                <div style={{ gridColumn: '2', gridRow: '1' }}>
-                  {spread.drawnRunes.find(r => r.position === 'above') && (
-                    <RuneCard
-                      rune={spread.drawnRunes.find(r => r.position === 'above')!.rune}
-                      orientation={spread.drawnRunes.find(r => r.position === 'above')!.orientation}
-                      revealed={spread.revealedPositions.has('above')}
-                      onReveal={() => spread.revealRune('above')}
-                      label={`${positionLabels.above.emoji} ${positionLabels.above.label}`}
-                      size="sm"
-                    />
-                  )}
-                </div>
-
-                {/* Row 2: Past */}
-                <div style={{ gridColumn: '1', gridRow: '2' }}>
-                  {spread.drawnRunes.find(r => r.position === 'past') && (
-                    <RuneCard
-                      rune={spread.drawnRunes.find(r => r.position === 'past')!.rune}
-                      orientation={spread.drawnRunes.find(r => r.position === 'past')!.orientation}
-                      revealed={spread.revealedPositions.has('past')}
-                      onReveal={() => spread.revealRune('past')}
-                      label={`${positionLabels.past.emoji} ${positionLabels.past.label}`}
-                      size="sm"
-                    />
-                  )}
-                </div>
-
-                {/* Row 2: Present (center) */}
-                <div style={{ gridColumn: '2', gridRow: '2' }}>
-                  {spread.drawnRunes.find(r => r.position === 'present') && (
-                    <RuneCard
-                      rune={spread.drawnRunes.find(r => r.position === 'present')!.rune}
-                      orientation={spread.drawnRunes.find(r => r.position === 'present')!.orientation}
-                      revealed={spread.revealedPositions.has('present')}
-                      onReveal={() => spread.revealRune('present')}
-                      label={`${positionLabels.present.emoji} ${positionLabels.present.label}`}
-                      size="sm"
-                    />
-                  )}
-                </div>
-
-                {/* Row 2: Future */}
-                <div style={{ gridColumn: '3', gridRow: '2' }}>
-                  {spread.drawnRunes.find(r => r.position === 'future') && (
-                    <RuneCard
-                      rune={spread.drawnRunes.find(r => r.position === 'future')!.rune}
-                      orientation={spread.drawnRunes.find(r => r.position === 'future')!.orientation}
-                      revealed={spread.revealedPositions.has('future')}
-                      onReveal={() => spread.revealRune('future')}
-                      label={`${positionLabels.future.emoji} ${positionLabels.future.label}`}
-                      size="sm"
-                    />
-                  )}
-                </div>
-
-                {/* Row 3: Below */}
-                <div style={{ gridColumn: '2', gridRow: '3' }}>
-                  {spread.drawnRunes.find(r => r.position === 'below') && (
-                    <RuneCard
-                      rune={spread.drawnRunes.find(r => r.position === 'below')!.rune}
-                      orientation={spread.drawnRunes.find(r => r.position === 'below')!.orientation}
-                      revealed={spread.revealedPositions.has('below')}
-                      onReveal={() => spread.revealRune('below')}
-                      label={`${positionLabels.below.emoji} ${positionLabels.below.label}`}
-                      size="sm"
-                    />
-                  )}
-                </div>
-
-                {/* Row 4: Challenge (below the cross, centered) */}
-                <div style={{ gridColumn: '2', gridRow: '4', paddingTop: '4px' }}>
-                  {spread.drawnRunes.find(r => r.position === 'challenge') && (
-                    <RuneCard
-                      rune={spread.drawnRunes.find(r => r.position === 'challenge')!.rune}
-                      orientation={spread.drawnRunes.find(r => r.position === 'challenge')!.orientation}
-                      revealed={spread.revealedPositions.has('challenge')}
-                      onReveal={() => spread.revealRune('challenge')}
-                      label={`${positionLabels.challenge.emoji} ${positionLabels.challenge.label}`}
-                      size="sm"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Staff section — vertical on desktop, 2x2 grid on mobile */}
-              <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-4">
-                {(['outcome', 'hopes', 'external', 'advice'] as Position[]).map((pos) => {
-                  const drawn = spread.drawnRunes.find(r => r.position === pos)
-                  if (!drawn) return null
-                  return (
-                    <RuneCard
-                      key={pos}
-                      rune={drawn.rune}
-                      orientation={drawn.orientation}
-                      revealed={spread.revealedPositions.has(pos)}
-                      onReveal={() => spread.revealRune(pos)}
-                      label={`${positionLabels[pos].emoji} ${positionLabels[pos].label}`}
-                      size="sm"
-                    />
-                  )
-                })}
-              </div>
-            </div>
+            <CelticCrossLayout
+              drawnRunes={spread.drawnRunes}
+              revealedPositions={spread.revealedPositions}
+              onReveal={spread.revealRune}
+            />
 
             {spread.spreadComplete && (
               <motion.div
@@ -307,7 +119,7 @@ export function CelticCross() {
                   <SpreadInterpretationCard
                     key={drawn.position}
                     drawn={drawn}
-                    positionLabels={positionLabels}
+                    positionLabels={CELTIC_CROSS_LABELS}
                     accentColor="text-amber-400"
                     borderColor="border-amber-500/30"
                     glowColor="rgba(217, 119, 6, 0.2)"

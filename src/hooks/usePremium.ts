@@ -1,25 +1,12 @@
-import { useEffect, useState, useCallback } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
-import { useFreemiumQuota, FREE_MONTHLY_LIMIT } from './useFreemiumQuota'
 import type { Subscription } from '../types/database'
 
-// Obfuscated admin code - validate via hash comparison
-const _k = [82,85,78,79,83,65,68,77,73,78,50,48,50,54]
-const _c = () => _k.map(c => String.fromCharCode(c)).join('')
-
-interface FreemiumQuota {
-  usedCount: number
-  remainingCount: number
-  isQuotaExceeded: boolean
-  monthlyLimit: number
-  loading: boolean
-  refetch: () => Promise<void>
-}
-
-interface UsePremiumResult {
+interface PremiumContextValue {
   isPremium: boolean
   subscription: Subscription | null
+  /** true, kol nežinoma, ar vartotojas turi Premium (kraunama sesija arba prenumerata) */
   loading: boolean
   error: string | null
   refetch: () => Promise<void>
@@ -27,221 +14,163 @@ interface UsePremiumResult {
   openCustomerPortal: () => Promise<string | null>
   activateWithCode: (code: string) => Promise<boolean>
   verifySession: (sessionId: string) => Promise<boolean>
-  canAccessPremiumReading: boolean
-  freemiumQuota: FreemiumQuota
 }
 
-export function usePremium(): UsePremiumResult {
-  const { user, session } = useAuth()
+const PremiumContext = createContext<PremiumContextValue | null>(null)
+
+/** Kodu suteikta narystė (be Stripe) galioja iki nurodytos datos; Stripe prenumeratos būseną valdo serveris */
+function isSubscriptionActive(sub: Subscription | null): boolean {
+  if (!sub || sub.status !== 'active') return false
+  const grantedByCode = sub.plan_type === 'admin' || sub.plan_type === 'promo'
+  if (grantedByCode && sub.current_period_end) {
+    return new Date(sub.current_period_end).getTime() > Date.now()
+  }
+  return true
+}
+
+/** Kviečia Supabase Edge funkciją su vartotojo sesija */
+async function callFunction(name: string, accessToken: string, body: unknown) {
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    },
+    body: JSON.stringify(body),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
+  return data
+}
+
+/** Prenumeratos būsena užkraunama vieną kartą ir dalijamasi tarp visų puslapių */
+export function PremiumProvider({ children }: { children: ReactNode }) {
+  const { user, session, loading: authLoading } = useAuth()
   const [subscription, setSubscription] = useState<Subscription | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [checkedFor, setCheckedFor] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const quota = useFreemiumQuota()
+
+  const userId = user?.id ?? null
+  const accessToken = session?.access_token
 
   const fetchSubscription = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setSubscription(null)
-      setLoading(false)
+      setCheckedFor(null)
       return
     }
 
     try {
-      setLoading(true)
       setError(null)
-
       const { data, error: fetchError } = await supabase
         .from('subscriptions')
         .select('*')
-        .eq('user_id', user.id)
-        .single()
+        .eq('user_id', userId)
+        .maybeSingle()
 
-      if (fetchError && fetchError.code !== 'PGRST116') {
-        // PGRST116 = no rows returned, which is fine for new users
-        throw fetchError
-      }
-
+      if (fetchError) throw fetchError
       setSubscription(data as Subscription | null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch subscription')
+      setSubscription(null)
+      setError(err instanceof Error ? err.message : 'Nepavyko gauti prenumeratos')
     } finally {
-      setLoading(false)
+      setCheckedFor(userId)
     }
-  }, [user])
+  }, [userId])
 
   useEffect(() => {
     fetchSubscription()
   }, [fetchSubscription])
 
   const createCheckout = useCallback(async (priceId: string): Promise<string | null> => {
-    if (!session?.access_token) {
-      setError('Not authenticated')
+    if (!accessToken) {
+      setError('Neprisijungta')
       return null
     }
-
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-      const res = await fetch(`${supabaseUrl}/functions/v1/create-checkout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session!.access_token}`,
-          'apikey': supabaseAnonKey,
-        },
-        body: JSON.stringify({ priceId }),
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`)
-      }
-
+      const data = await callFunction('create-checkout', accessToken, { priceId })
       return data?.url || null
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create checkout')
+      setError(err instanceof Error ? err.message : 'Nepavyko sukurti užsakymo')
       return null
     }
-  }, [session?.access_token])
+  }, [accessToken])
 
   const openCustomerPortal = useCallback(async (): Promise<string | null> => {
-    if (!session?.access_token) {
-      setError('Not authenticated')
+    if (!accessToken) {
+      setError('Neprisijungta')
       return null
     }
-
     try {
       const response = await supabase.functions.invoke('create-portal', {})
-
-      if (response.error) {
-        throw new Error(response.error.message)
-      }
-
+      if (response.error) throw new Error(response.error.message)
       return response.data?.url || null
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to open portal')
+      setError(err instanceof Error ? err.message : 'Nepavyko atidaryti prenumeratos valdymo')
       return null
     }
-  }, [session?.access_token])
+  }, [accessToken])
 
+  /**
+   * Aktyvavimo kodas tikrinamas ir narystė suteikiama TIK serveryje
+   * (Postgres funkcija redeem_activation_code – žr. supabase/premium_security.sql).
+   * Naršyklė pati prenumeratos lentelės nekeičia.
+   */
   const activateWithCode = useCallback(async (code: string): Promise<boolean> => {
-    if (!user) {
-      setError('Not authenticated')
+    if (!userId) {
+      setError('Neprisijungta')
       return false
     }
-
-    if (code !== _c()) {
-      setError('Neteisingas kodas')
-      return false
-    }
-
     try {
-      // Set expiry to 100 years from now
-      const expiryDate = new Date()
-      expiryDate.setFullYear(expiryDate.getFullYear() + 100)
-
-      // Check if subscription exists
-      const { data: existing } = await supabase
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', user.id)
-        .single()
-
-      if (existing) {
-        // Update existing subscription
-        const { error: updateError } = await supabase
-          .from('subscriptions')
-          .update({
-            status: 'active',
-            plan_type: 'admin',
-            current_period_start: new Date().toISOString(),
-            current_period_end: expiryDate.toISOString(),
-            cancel_at_period_end: false,
-          })
-          .eq('user_id', user.id)
-
-        if (updateError) throw updateError
-      } else {
-        // Create new subscription
-        const { error: insertError } = await supabase
-          .from('subscriptions')
-          .insert({
-            user_id: user.id,
-            status: 'active',
-            plan_type: 'admin',
-            current_period_start: new Date().toISOString(),
-            current_period_end: expiryDate.toISOString(),
-            cancel_at_period_end: false,
-          })
-
-        if (insertError) throw insertError
+      const { data, error: rpcError } = await supabase.rpc('redeem_activation_code', { p_code: code })
+      if (rpcError) throw rpcError
+      if (data !== true) {
+        setError('Neteisingas kodas')
+        return false
       }
-
       await fetchSubscription()
       return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to activate')
+      setError(err instanceof Error ? err.message : 'Nepavyko aktyvuoti')
       return false
     }
-  }, [user, fetchSubscription])
+  }, [userId, fetchSubscription])
 
   const verifySession = useCallback(async (sessionId: string): Promise<boolean> => {
-    if (!session?.access_token) {
-      setError('Not authenticated')
+    if (!accessToken) {
+      setError('Neprisijungta')
       return false
     }
-
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-      const res = await fetch(`${supabaseUrl}/functions/v1/verify-session`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session!.access_token}`,
-          'apikey': supabaseAnonKey,
-        },
-        body: JSON.stringify({ session_id: sessionId }),
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`)
-      }
-
+      const data = await callFunction('verify-session', accessToken, { session_id: sessionId })
       await fetchSubscription()
       return data.success === true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to verify session')
+      setError(err instanceof Error ? err.message : 'Nepavyko patvirtinti mokėjimo')
       return false
     }
-  }, [session?.access_token, fetchSubscription])
+  }, [accessToken, fetchSubscription])
 
-  // Check if user has active premium
-  const isPremium = subscription?.status === 'active'
-  const canAccessPremiumReading = isPremium || !quota.isQuotaExceeded
-
-  const freemiumQuota: FreemiumQuota = {
-    usedCount: quota.usedCount,
-    remainingCount: quota.remainingCount,
-    isQuotaExceeded: quota.isQuotaExceeded,
-    monthlyLimit: FREE_MONTHLY_LIMIT,
-    loading: quota.loading,
-    refetch: quota.refetch,
-  }
-
-  return {
-    isPremium,
+  const value: PremiumContextValue = {
+    isPremium: isSubscriptionActive(subscription),
     subscription,
-    loading,
+    loading: authLoading || (userId !== null && checkedFor !== userId),
     error,
     refetch: fetchSubscription,
     createCheckout,
     openCustomerPortal,
     activateWithCode,
     verifySession,
-    canAccessPremiumReading,
-    freemiumQuota,
   }
+
+  return createElement(PremiumContext.Provider, { value }, children)
+}
+
+export function usePremium(): PremiumContextValue {
+  const context = useContext(PremiumContext)
+  if (!context) {
+    throw new Error('usePremium turi būti naudojamas PremiumProvider viduje')
+  }
+  return context
 }

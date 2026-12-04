@@ -141,7 +141,8 @@ export interface Subscription {
   stripe_subscription_id: string | null
   status: 'active' | 'canceled' | 'past_due' | 'inactive'
   price_id: string | null
-  plan_type: 'monthly' | 'yearly' | null
+  /** 'admin' ir 'promo' – narystė suteikta aktyvavimo kodu (be Stripe) */
+  plan_type: 'monthly' | 'yearly' | 'admin' | 'promo' | null
   current_period_start: string | null
   current_period_end: string | null
   cancel_at_period_end: boolean

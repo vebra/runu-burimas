@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 interface Star {
   id: number
@@ -54,14 +54,7 @@ const allFloatingRunes = generateFloatingRunes()
 
 export function AnimatedBackground() {
   const prefersReducedMotion = useReducedMotion()
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768)
-    check()
-    window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
-  }, [])
+  const isMobile = useIsMobile(false)
 
   const stars = allStars.slice(0, 30)
   const floatingRunes = allFloatingRunes.slice(0, 4)

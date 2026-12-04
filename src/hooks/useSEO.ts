@@ -39,7 +39,7 @@ function setCanonical(url: string) {
   el.setAttribute('href', url)
 }
 
-function setJsonLd(id: string, data: Record<string, unknown> | Record<string, unknown>[]) {
+function setJsonLd(id: string, data: Record<string, unknown> | string) {
   let el = document.getElementById(id) as HTMLScriptElement | null
   if (!el) {
     el = document.createElement('script')
@@ -47,7 +47,7 @@ function setJsonLd(id: string, data: Record<string, unknown> | Record<string, un
     el.type = 'application/ld+json'
     document.head.appendChild(el)
   }
-  el.textContent = JSON.stringify(data)
+  el.textContent = typeof data === 'string' ? data : JSON.stringify(data)
 }
 
 function removeJsonLd(id: string) {
@@ -57,18 +57,18 @@ function removeJsonLd(id: string) {
 
 export function useSEO(config: SEOConfig = {}) {
   const location = useLocation()
+  const {
+    title,
+    description = DEFAULT_DESCRIPTION,
+    keywords,
+    image = DEFAULT_IMAGE,
+    type = 'website',
+    noindex = false,
+  } = config
+  // JSON-LD lyginamas kaip tekstas, kad naujas objektas kiekvieno atvaizdavimo metu nepaleistų efekto iš naujo
+  const jsonLdText = config.jsonLd ? JSON.stringify(config.jsonLd) : null
 
   useEffect(() => {
-    const {
-      title,
-      description = DEFAULT_DESCRIPTION,
-      keywords,
-      image = DEFAULT_IMAGE,
-      type = 'website',
-      noindex = false,
-      jsonLd,
-    } = config
-
     // Title
     const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE
     document.title = fullTitle
@@ -100,8 +100,8 @@ export function useSEO(config: SEOConfig = {}) {
     setMetaTag('twitter:url', canonicalUrl)
 
     // JSON-LD (page-specific)
-    if (jsonLd) {
-      setJsonLd('seo-jsonld-page', jsonLd)
+    if (jsonLdText) {
+      setJsonLd('seo-jsonld-page', jsonLdText)
     }
 
     // BreadcrumbList
@@ -130,7 +130,7 @@ export function useSEO(config: SEOConfig = {}) {
       removeJsonLd('seo-jsonld-breadcrumb')
       setMetaTag('keywords', DEFAULT_KEYWORDS)
     }
-  }, [config.title, config.description, config.keywords, location.pathname])
+  }, [title, description, keywords, image, type, noindex, jsonLdText, location.pathname])
 }
 
 const PATH_LABELS: Record<string, string> = {
@@ -144,8 +144,8 @@ const PATH_LABELS: Record<string, string> = {
   '/biblioteka': 'Runų Biblioteka',
   '/konverteris': 'Runų Konverteris',
   '/premium': 'Premium',
-  '/horoskopas': 'Rūnų Horoskopas',
-  '/dienorastis': 'Rūnų Dienoraštis',
+  '/horoskopas': 'Runų Horoskopas',
+  '/dienorastis': 'Runų Dienoraštis',
   '/profilis': 'Profilis',
   '/istorija': 'Būrimų Istorija',
   '/prisijungti': 'Prisijungimas',

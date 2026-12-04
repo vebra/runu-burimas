@@ -1,21 +1,17 @@
 import { motion } from 'framer-motion'
-import { Crown } from 'lucide-react'
+import { Crown, Sparkles } from 'lucide-react'
 import { usePremium } from '../hooks/usePremium'
 import { useSEO } from '../hooks/useSEO'
 import { useSpread, type PositionLabel } from '../hooks/useSpread'
 import { RuneCard } from '../components/common/RuneCard'
-import { AuthGate } from '../components/common/AuthGate'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { PremiumPaywall } from '../components/premium/PremiumPaywall'
-import { FreemiumBanner } from '../components/premium/FreemiumBanner'
-import {
-  SpreadQuestionForm,
-  SpreadDrawingAnimation,
-  SpreadInterpretationCard,
-  SpreadBottomSection,
-  getRuneText,
-} from '../components/spread/SpreadComponents'
-import { Sparkles } from 'lucide-react'
+import { SpreadQuestionForm } from '../components/spread/SpreadQuestionForm'
+import { SpreadDrawingAnimation } from '../components/spread/SpreadDrawingAnimation'
+import { SpreadInterpretationCard } from '../components/spread/SpreadInterpretationCard'
+import { SpreadBottomSection } from '../components/spread/SpreadBottomSection'
+import { SpreadPremiumLoading } from '../components/spread/SpreadPremiumLoading'
+import { getRuneText } from '../utils/runeText'
 
 type Position = 'center' | 'top' | 'bottom' | 'left' | 'right'
 
@@ -42,34 +38,20 @@ export function FiveRuneCross() {
       isPartOf: { '@type': 'WebApplication', name: 'Runų Būrimas' },
     },
   })
-  const { isPremium, loading: premiumLoading, freemiumQuota } = usePremium()
+  const { isPremium, loading: premiumLoading } = usePremium()
 
   const spread = useSpread<Position>({
     positions: POSITIONS,
     divinationType: 'five_rune_cross',
     drawDelay: 2000,
-    freemium: !isPremium ? { usedCount: freemiumQuota.usedCount, remainingCount: freemiumQuota.remainingCount } : undefined,
   })
 
-  if (!spread.user) {
-    return <AuthGate message="Norėdami atlikti 5 Runų Kryžiaus būrimą, turite prisijungti." />
-  }
-
   if (premiumLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <motion.div
-          animate={{ scale: [1, 1.2, 1] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="text-6xl text-amber-400"
-        >
-          ✨
-        </motion.div>
-      </div>
-    )
+    return <SpreadPremiumLoading emoji="✨" colorClass="text-amber-400" />
   }
 
-  if (!isPremium && freemiumQuota.isQuotaExceeded) {
+  // Šis būrimas – tik Premium nariams (ir neprisijungusiems rodomas tas pats langas)
+  if (!isPremium) {
     return (
       <PremiumPaywall
         title="5 Runų Kryžius"
@@ -81,7 +63,6 @@ export function FiveRuneCross() {
           'AI interpretacijos',
           'Pilna būrimų istorija',
         ]}
-        quotaExceeded
       />
     )
   }
@@ -93,7 +74,7 @@ export function FiveRuneCross() {
   const handleRequestAI = () => spread.requestAIInterpretation(positionLabels, 'five_rune')
 
   return (
-    <div className="px-4 pb-24 w-full flex flex-col items-center" style={{ paddingTop: 'clamp(5rem, 12vw, 100px)' }}>
+    <div className="px-4 pb-24 w-full flex flex-col items-center" style={{ paddingTop: 'clamp(2rem, 5vw, 3.5rem)' }}>
       <div className="w-full flex flex-col items-center" style={{ maxWidth: '1024px' }}>
         {/* Header */}
         <motion.div
@@ -119,13 +100,8 @@ export function FiveRuneCross() {
             </motion.div>
           </div>
           <p className="font-cormorant italic text-gray-300" style={{ fontSize: 'clamp(1rem, 3vw, 1.75rem)' }}>Situacijos analizė su praktiniais veiksmais</p>
-          <p className="text-purple-300" style={{ fontSize: 'clamp(0.8rem, 2.2vw, 1.05rem)' }}>Centro runa + 4 aspektai (praeitis, ateitis, kliūtys, pagalba)</p>
+          <p className="text-amber-300" style={{ fontSize: 'clamp(0.8rem, 2.2vw, 1.05rem)' }}>Centro runa + 4 aspektai (praeitis, ateitis, kliūtys, pagalba)</p>
         </motion.div>
-
-        {/* Freemium Banner */}
-        {!isPremium && !freemiumQuota.loading && (
-          <FreemiumBanner usedCount={freemiumQuota.usedCount} monthlyLimit={freemiumQuota.monthlyLimit} />
-        )}
 
         {/* Question Form */}
         {spread.drawnRunes.length === 0 && !spread.isDrawing && (
@@ -230,7 +206,7 @@ export function FiveRuneCross() {
                     <p><strong className="text-amber-300">Ateitis</strong> rodo <strong className="text-amber-300">{getRuneText(spread.drawnRunes, 'top').name}</strong> energiją - {getRuneText(spread.drawnRunes, 'top').text} Tai yra tavo kelias, jei naudosi pagalba ir įveiksi kliūtis.</p>
                   </div>
                   <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-amber-500/30">
-                    <p className="text-purple-300 text-sm sm:text-base text-center italic font-medium">Premium: Praktiniai veiksmai ir gilus įžvalgos laukia tavęs!</p>
+                    <p className="text-purple-300 text-sm sm:text-base text-center italic font-medium">Atmink: runos rodo galimybes, ne lemtį. Tu kuri savo ateitį savo pasirinkimais.</p>
                   </div>
                 </div>
                 </div>

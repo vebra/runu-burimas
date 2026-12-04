@@ -21,11 +21,39 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Language", "value": "lt" }
+        { "key": "Content-Language", "value": "lt" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/icons/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(logo.png|logo.webp|og-image.png)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/((?!assets|icons|screenshots|manifest.json|robots.txt|sitemap.xml|og-image.png|sw.js|logo.png).*)", "destination": "/index.html" }
+    { "source": "/((?!assets|icons|screenshots|manifest.json|robots.txt|sitemap.xml|og-image.png|sw.js|logo.png|logo.webp|browserconfig.xml).*)", "destination": "/index.html" }
   ]
 }

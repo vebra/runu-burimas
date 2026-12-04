@@ -1,4 +1,4 @@
-const CACHE_NAME = 'runu-burimas-v4'
+const CACHE_NAME = 'runu-burimas-v6'
 const BASE_PATH = '/'
 const urlsToCache = [
   BASE_PATH,

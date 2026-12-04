@@ -1,17 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Sparkles, Save, BookOpen } from 'lucide-react'
+import { Sparkles, UserPlus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useRunes, useDailyRune } from '../hooks/useRunes'
 import { trackDailyRune } from '../lib/analytics'
 import type { Rune } from '../types/database'
 import { Button } from '../components/common/Button'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
-import { AIPremiumBanner } from '../components/common/AIPremiumBanner'
-import { useToast } from '../components/common/Toast'
+import { AISection } from '../components/common/AISection'
+import { DailyRuneNotes } from '../components/reading/DailyRuneNotes'
+import { loadDailyData, saveDailyData } from '../utils/freeQuota'
 import { RuneCard } from '../components/common/RuneCard'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { useSEO } from '../hooks/useSEO'
+
+const ANON_KEY = 'daily_rune'
+
+interface SavedDailyRune {
+  runeId: string
+  orientation: 'upright' | 'reversed'
+}
 
 export function DailyRune() {
   const { user } = useAuth()
@@ -21,10 +30,6 @@ export function DailyRune() {
   const [isDrawing, setIsDrawing] = useState(false)
   const [drawnRune, setDrawnRune] = useState<Rune | null>(null)
   const [orientation, setOrientation] = useState<'upright' | 'reversed'>('upright')
-  const [reflection, setReflection] = useState('')
-  const [notes, setNotes] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [savingNotes, setSavingNotes] = useState(false)
   const [isRevealed, setIsRevealed] = useState(false)
 
   useSEO({
@@ -50,17 +55,15 @@ export function DailyRune() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
 
-  // Auto-reveal if rune was already drawn today
-  useEffect(() => {
-    if (todayRune) {
-      setIsRevealed(true)
-    }
-  }, [todayRune])
+  // Neprisijungusio lankytojo šiandienos runa saugoma naršyklėje – viena runa per dieną galioja visiems
+  const savedAnon = useMemo(() => (user ? null : loadDailyData<SavedDailyRune>(ANON_KEY)), [user])
+  const anonRune = savedAnon ? runes.find(r => r.id === savedAnon.runeId) : undefined
 
-  const displayedRune = (todayRune?.rune as Rune | undefined) || drawnRune
-  const displayedOrientation = (todayRune?.orientation as 'upright' | 'reversed') || orientation
-  const displayedReflection = todayRune?.reflection || reflection
-  const displayedNotes = todayRune?.notes || notes
+  const displayedRune = (todayRune?.rune as Rune | undefined) || drawnRune || anonRune
+  const displayedOrientation: 'upright' | 'reversed' =
+    (todayRune?.orientation as 'upright' | 'reversed' | undefined) || (drawnRune ? orientation : savedAnon?.orientation) || orientation
+  // Anksčiau šiandien ištraukta runa rodoma iškart atversta
+  const revealed = isRevealed || !!todayRune || (!drawnRune && !!anonRune)
 
   const handleDrawRune = async () => {
     if (runes.length === 0) return
@@ -81,40 +84,14 @@ export function DailyRune() {
         try {
           await saveDailyRune(user.id, rune.id, orient)
         } catch {
-          // Save silently fails for non-logged in
+          // Nepavykus išsaugoti, runa vis tiek parodoma
         }
+      } else {
+        saveDailyData<SavedDailyRune>(ANON_KEY, { runeId: rune.id, orientation: orient })
       }
     }
 
     setIsDrawing(false)
-  }
-
-  const toast = useToast()
-
-  const handleSaveReflection = async () => {
-    if (!todayRune) return
-
-    setSaving(true)
-    try {
-      await updateReflection(todayRune.id, reflection)
-      toast.success('Refleksija išsaugota!')
-    } catch {
-      toast.error('Nepavyko išsaugoti refleksijos')
-    }
-    setSaving(false)
-  }
-
-  const handleSaveNotes = async () => {
-    if (!todayRune) return
-
-    setSavingNotes(true)
-    try {
-      await updateNotes(todayRune.id, notes)
-      toast.success('Dienoraštis išsaugotas!')
-    } catch {
-      toast.error('Nepavyko išsaugoti dienoraščio')
-    }
-    setSavingNotes(false)
   }
 
   if (runesLoading || (user && dailyLoading)) {
@@ -122,7 +99,7 @@ export function DailyRune() {
   }
 
   return (
-    <div className="px-4" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 'clamp(5rem, 12vw, 100px)', paddingBottom: '6rem' }}>
+    <div className="px-4" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 'clamp(2rem, 5vw, 3.5rem)', paddingBottom: '6rem' }}>
       <div style={{ width: '100%', maxWidth: '896px' }}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -218,7 +195,7 @@ export function DailyRune() {
               <RuneCard
                 rune={displayedRune}
                 orientation={displayedOrientation}
-                revealed={isRevealed}
+                revealed={revealed}
                 onReveal={() => setIsRevealed(true)}
                 label="Šios dienos runa"
                 size="lg"
@@ -226,7 +203,7 @@ export function DailyRune() {
             </div>
 
             {/* Interpretacija - tik kai atversta */}
-            {isRevealed && (
+            {revealed && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -279,62 +256,33 @@ export function DailyRune() {
                   </div>
                 </div>
 
-                <AIPremiumBanner />
+                <AISection
+                  runes={[{ rune: displayedRune, orientation: displayedOrientation, position: 'Šios dienos runa' }]}
+                  spreadType="daily"
+                />
 
-                {/* Refleksija ir dienoraštis - tik prisijungusiems */}
-                {user && (
-                  <>
-                    <div className="bg-gray-800/50 border-2 border-purple-500/30 rounded-xl shadow-lg" style={{ padding: '2rem', boxShadow: '0 0 30px rgba(147, 51, 234, 0.2)' }}>
-                      <h3 className="text-xl font-cinzel font-semibold text-amber-200" style={{ marginBottom: '1.5rem' }}>
-                        Jūsų Refleksija
-                      </h3>
-                      <textarea
-                        value={displayedReflection || reflection}
-                        onChange={(e) => setReflection(e.target.value)}
-                        placeholder="Užrašykite savo mintis apie šios dienos runą..."
-                        className="w-full bg-gray-900/50 border-2 border-gray-700 rounded-lg p-6 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/50 transition-colors resize-none text-xl shadow-lg"
-                        style={{ height: '150px', boxShadow: '0 0 20px rgba(107, 114, 128, 0.2)' }}
-                      />
-                      <Button
-                        onClick={handleSaveReflection}
-                        loading={saving}
-                        size="lg"
-                        className="mt-6"
-                      >
-                        <Save className="w-5 h-5 md:w-6 md:h-6" />
-                        Išsaugoti
-                      </Button>
-                    </div>
-
-                    <div className="bg-gray-800/50 border-2 border-amber-600/30 rounded-xl shadow-lg" style={{ padding: '2rem', boxShadow: '0 0 30px rgba(217, 119, 6, 0.2)' }}>
-                      <div className="flex items-center gap-2" style={{ marginBottom: '1.5rem' }}>
-                        <BookOpen className="w-5 h-5 text-amber-400" />
-                        <h3 className="text-xl font-cinzel font-semibold text-amber-200">
-                          Dienoraštis
-                        </h3>
-                      </div>
-                      <p className="text-gray-400 text-sm" style={{ marginBottom: '1rem' }}>
-                        Užrašykite savo patirtis, įžvalgas ar pastebėjimus apie šią dieną.
-                      </p>
-                      <textarea
-                        value={displayedNotes || notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder="Ką šiandien patyriau? Kokios mintys kilo? Kaip runa atspindi mano dieną?"
-                        className="w-full bg-gray-900/50 border-2 border-gray-700 rounded-lg p-6 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/50 transition-colors resize-none text-xl shadow-lg"
-                        style={{ height: '200px', boxShadow: '0 0 20px rgba(107, 114, 128, 0.2)' }}
-                      />
-                      <Button
-                        onClick={handleSaveNotes}
-                        loading={savingNotes}
-                        variant="secondary"
-                        size="lg"
-                        className="mt-6"
-                      >
-                        <Save className="w-5 h-5 md:w-6 md:h-6" />
-                        Išsaugoti Dienoraštį
-                      </Button>
-                    </div>
-                  </>
+                {user ? (
+                  <DailyRuneNotes
+                    key={todayRune?.id ?? 'new'}
+                    dailyRuneId={todayRune?.id ?? null}
+                    initialReflection={todayRune?.reflection ?? ''}
+                    initialNotes={todayRune?.notes ?? ''}
+                    onSaveReflection={updateReflection}
+                    onSaveNotes={updateNotes}
+                  />
+                ) : (
+                  <div className="rounded-xl border border-purple-500/30 bg-purple-900/20 p-5 text-center sm:p-6">
+                    <p className="text-gray-300">
+                      Sukurkite nemokamą paskyrą – išsaugosite savo runas, refleksijas ir matysite jų istoriją.
+                    </p>
+                    <Link
+                      to="/prisijungti"
+                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-6 py-3 font-semibold text-amber-200 transition-colors hover:bg-amber-500/20"
+                    >
+                      <UserPlus className="h-5 w-5" aria-hidden="true" />
+                      Sukurti nemokamą paskyrą
+                    </Link>
+                  </div>
                 )}
               </motion.div>
             )}

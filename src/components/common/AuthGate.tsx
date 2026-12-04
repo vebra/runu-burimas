@@ -6,7 +6,7 @@ interface AuthGateProps {
 
 export function AuthGate({ message = 'Norėdami atlikti būrimą, turite prisijungti.' }: AuthGateProps) {
   return (
-    <div className="min-h-screen py-12 px-4 w-full flex justify-center items-center">
+    <div className="min-h-[calc(100svh-4rem)] py-12 px-4 w-full flex justify-center items-center">
       <div className="text-center w-full max-w-md flex flex-col items-center gap-6">
         <span className="text-6xl block" aria-hidden="true">🔐</span>
         <h2 className="text-2xl font-cinzel font-bold text-white">

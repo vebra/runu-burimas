@@ -47,6 +47,10 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
 
 Supabase Dashboard → SQL Editor → New Query → Įklijuokite `supabase/schema.sql` turinį ir paleiskite.
 
+Tada tokiu pat būdu paleiskite `supabase/premium_security.sql` – jis užrakina prenumeratų lentelę
+(vartotojas gali tik skaityti savo prenumeratą) ir sukuria saugų aktyvavimo kodų mechanizmą.
+Prieš tai perskaitykite pastabą failo viršuje apie Edge funkcijas.
+
 ### 5. Paleiskite aplikaciją
 
 ```bash
@@ -61,18 +65,48 @@ Aplikacija bus pasiekiama: http://localhost:5173
 src/
 ├── components/
 │   ├── auth/          # Prisijungimo/registracijos formos
-│   ├── common/        # Bendri komponentai (Button, Modal)
+│   ├── common/        # Bendri komponentai (Button, Modal, RuneCard, ChatWidget...)
+│   ├── home/          # Pradžios puslapio sekcijos (hero, funkcijos, Premium pasiūlymas, CTA)
 │   ├── layout/        # Header, Footer
-│   └── runes/         # RuneCard, RuneGrid
-├── hooks/
-│   ├── useAuth.ts     # Autentifikacijos hook
-│   └── useRunes.ts    # Runų duomenų hooks
+│   ├── premium/       # Kainų kortelės, palyginimo lentelė, paywall, kodo aktyvavimas
+│   ├── reading/       # Kasdienės runos, Taip/Ne ir Trijų runų rezultatų blokai
+│   └── spread/        # Būrimų išdėstymų komponentai
+├── config/
+│   └── access.ts      # Nemokamo plano ribos, kainos ir Premium privalumų sąrašas
+├── hooks/             # useAuth, useRunes, usePremium, useSEO, useIsMobile, useToast...
 ├── lib/
-│   └── supabase.ts    # Supabase klientas
+│   ├── supabase.ts    # Supabase klientas
+│   ├── consent.ts     # Slapukų sutikimas ir Google Analytics įkėlimas
+│   └── analytics.ts   # Analitikos įvykiai
 ├── pages/             # Visi puslapiai
 ├── types/             # TypeScript tipai
 └── utils/             # Pagalbinės funkcijos
 ```
+
+### 💰 Nemokamas planas ir Premium
+
+Visos nemokamo plano ribos ir rodomos kainos yra viename faile – `src/config/access.ts`:
+
+| Funkcija | Nemokamai | Premium |
+|---|---|---|
+| Kasdienė runa, biblioteka, konverteris, gimimo runa | ✔ | ✔ |
+| Taip/Ne būrimas | 1 per dieną | neribotai |
+| Trijų runų būrimas | 1 per mėnesį (tik registruotiems) | neribotai |
+| Dienoraštis | 1 įrašas per mėnesį | neribotai |
+| Būrimų istorija | 3 naujausi įrašai | visa |
+| 5 / 7 runų, Meilės būrimas, Keltų Kryžius, horoskopo prognozės, AI | ✖ | ✔ |
+
+Pakeitus skaičius `FREE_LIMITS` objekte, automatiškai atsinaujina puslapiai, „paywall" tekstai,
+Premium palyginimo lentelė ir naudojimo sąlygos. Kainos (`PRICING`) turi sutapti su Stripe.
+
+Ribos tikrinamos naršyklėje – jos skirtos nukreipti lankytoją į Premium, o ne apsaugoti duomenis.
+Tai, kas kainuoja pinigus (AI interpretacijos), turi tikrinti Premium būseną serveryje, Edge funkcijoje.
+
+### ⚠️ Stiliai (Tailwind CSS 4)
+
+`src/index.css` faile **nerašykite globalių taisyklių už `@layer` ribų** (pvz. `* { margin: 0; padding: 0 }`).
+Tokios taisyklės perrašo visas Tailwind klases (`p-*`, `m-*`, `mx-auto`, `space-y-*`) ir jos nustoja veikti.
+Elementų stilius rašykite į `@layer base`, savo klases – į `@layer components`.
 
 ## 🎨 Dizaino Sistema
 

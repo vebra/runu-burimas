@@ -8,7 +8,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useSEO } from '../hooks/useSEO'
 import { Button } from '../components/common/Button'
 import { Input } from '../components/common/Input'
-import { useToast } from '../components/common/Toast'
+import { useToast } from '../hooks/useToast'
 
 export function Auth() {
   useSEO({
@@ -52,7 +52,7 @@ export function Auth() {
   }
 
   return (
-    <div className="min-h-screen py-12 px-4" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="min-h-[calc(100svh-4rem)] py-12 px-4" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div style={{ width: '100%', maxWidth: '500px' }}>
         <motion.div
           initial={{ opacity: 0, y: -20 }}

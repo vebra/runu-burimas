@@ -52,11 +52,11 @@ Mes **neparduodame** ir **nesidalijame** jūsų duomenimis su trečiosiomis šal
       content: `Mūsų svetainė naudoja minimalų kiekį slapukų:
 
 • **Būtinieji slapukai** – autentifikacijos sesijos valdymui
-• **Analitika** – Google Analytics (anoniminė) svetainės tobulinimui
+• **Analitika** – Google Analytics svetainės lankomumo statistikai. Ji įjungiama **tik gavus jūsų sutikimą** slapukų lange
 
 Mes **nenaudojame** reklamų sekimo slapukų ar trečiųjų šalių rinkodaros įrankių.
 
-Galite valdyti slapukus savo naršyklės nustatymuose.`
+Savo pasirinkimą galite bet kada pakeisti paspaudę **„Slapukų nustatymai"** svetainės apačioje arba naršyklės nustatymuose.`
     },
     {
       icon: UserCheck,
@@ -96,7 +96,7 @@ Jei esate tėvas/motina ir manote, kad jūsų vaikas pateikė mums asmens duomen
   ]
 
   return (
-    <div className="px-4 pt-8 md:pt-32 pb-40" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div className="px-4 pt-8 md:pt-14 pb-24" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <div style={{ width: '100%', maxWidth: '896px' }}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -111,7 +111,7 @@ Jei esate tėvas/motina ir manote, kad jūsų vaikas pateikė mums asmens duomen
             Privatumo Politika
           </h1>
           <p className="text-gray-400 text-base">
-            Paskutinį kartą atnaujinta: 2026 m. vasario 3 d.
+            Paskutinį kartą atnaujinta: 2026 m. gruodžio 4 d.
           </p>
         </motion.div>
 

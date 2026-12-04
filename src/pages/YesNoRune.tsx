@@ -1,74 +1,29 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Sparkles, RotateCcw, ThumbsUp, ThumbsDown, Minus } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useRunes } from '../hooks/useRunes'
+import { usePremium } from '../hooks/usePremium'
 import { trackYesNo } from '../lib/analytics'
 import { useSEO } from '../hooks/useSEO'
 import type { Rune } from '../types/database'
 import { Button } from '../components/common/Button'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
-import { AIPremiumBanner } from '../components/common/AIPremiumBanner'
 import { RuneCard } from '../components/common/RuneCard'
 import { RuneLoader } from '../components/common/RuneLoader'
+import { PremiumPaywall } from '../components/premium/PremiumPaywall'
+import { YesNoResult } from '../components/reading/YesNoResult'
+import { FREE_LIMITS } from '../config/access'
+import { getAnswer, type Answer } from '../utils/yesNo'
+import { addDailyUsage, getDailyUsage } from '../utils/freeQuota'
+import { pluralLt } from '../utils/plural'
 
-type Answer = 'yes' | 'no' | 'maybe'
+const USAGE_KEY = 'yes_no'
 
 interface DrawnResult {
   rune: Rune
   orientation: 'upright' | 'reversed'
   answer: Answer
-}
-
-// Runes that lean positive (yes) when upright
-const POSITIVE_RUNES = ['Fehu', 'Wunjo', 'Gebo', 'Sowilo', 'Tiwaz', 'Berkano', 'Ehwaz', 'Mannaz', 'Dagaz', 'Othala']
-// Runes that lean negative (no) when upright
-const NEGATIVE_RUNES = ['Hagalaz', 'Nauthiz', 'Isa', 'Thurisaz']
-
-function getAnswer(rune: Rune, orientation: 'upright' | 'reversed'): Answer {
-  const isPositiveRune = POSITIVE_RUNES.includes(rune.name)
-  const isNegativeRune = NEGATIVE_RUNES.includes(rune.name)
-  const isUpright = orientation === 'upright'
-
-  if (isPositiveRune) {
-    return isUpright ? 'yes' : 'maybe'
-  }
-  if (isNegativeRune) {
-    return isUpright ? 'no' : 'maybe'
-  }
-  // Neutral runes
-  return isUpright ? 'maybe' : 'no'
-}
-
-function getAnswerConfig(answer: Answer) {
-  switch (answer) {
-    case 'yes':
-      return {
-        text: 'TAIP',
-        color: 'text-green-400',
-        bgColor: 'from-green-900/30 to-emerald-900/30',
-        borderColor: 'border-green-500/50',
-        icon: ThumbsUp,
-        description: 'Runos rodo teigiamą energiją. Atsakymas linksta į TAIP.',
-      }
-    case 'no':
-      return {
-        text: 'NE',
-        color: 'text-red-400',
-        bgColor: 'from-red-900/30 to-rose-900/30',
-        borderColor: 'border-red-500/50',
-        icon: ThumbsDown,
-        description: 'Runos rodo kliūtis ar iššūkius. Atsakymas linksta į NE.',
-      }
-    case 'maybe':
-      return {
-        text: 'GALBŪT',
-        color: 'text-amber-400',
-        bgColor: 'from-amber-900/30 to-yellow-900/30',
-        borderColor: 'border-amber-500/50',
-        icon: Minus,
-        description: 'Situacija neaiški. Gali būti ir taip, ir ne - priklauso nuo tavo veiksmų.',
-      }
-  }
 }
 
 export function YesNoRune() {
@@ -91,8 +46,14 @@ export function YesNoRune() {
   const [result, setResult] = useState<DrawnResult | null>(null)
   const [isRevealed, setIsRevealed] = useState(false)
 
+  // Nemokamas planas: ribotas klausimų skaičius per dieną
+  const { isPremium, loading: premiumLoading } = usePremium()
+  const [usedToday, setUsedToday] = useState(() => getDailyUsage(USAGE_KEY))
+  const limitReached = !isPremium && usedToday >= FREE_LIMITS.yesNoPerDay
+  const limitText = `${FREE_LIMITS.yesNoPerDay} ${pluralLt(FREE_LIMITS.yesNoPerDay, ['klausimas', 'klausimai', 'klausimų'])} per dieną`
+
   const handleDrawRune = async () => {
-    if (runes.length === 0 || !question.trim()) return
+    if (runes.length === 0 || !question.trim() || limitReached) return
 
     setIsDrawing(true)
     setIsRevealed(false)
@@ -107,6 +68,7 @@ export function YesNoRune() {
       const answer = getAnswer(rune, orientation)
       setResult({ rune, orientation, answer })
       trackYesNo(answer)
+      if (!isPremium) setUsedToday(addDailyUsage(USAGE_KEY))
     }
 
     setIsDrawing(false)
@@ -118,14 +80,12 @@ export function YesNoRune() {
     setIsRevealed(false)
   }
 
-  if (runesLoading) {
+  if (runesLoading || premiumLoading) {
     return <RuneLoader symbol="ᛏ" />
   }
 
-  const answerConfig = result ? getAnswerConfig(result.answer) : null
-
   return (
-    <div className="px-4" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 'clamp(5rem, 12vw, 100px)', paddingBottom: '6rem' }}>
+    <div className="px-4" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 'clamp(2rem, 5vw, 3.5rem)', paddingBottom: '6rem' }}>
       <div style={{ width: '100%', maxWidth: '600px' }}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -148,8 +108,18 @@ export function YesNoRune() {
           </p>
         </motion.div>
 
+        {/* Dienos riba pasiekta */}
+        {!result && !isDrawing && limitReached && (
+          <PremiumPaywall
+            inline
+            reason="limit_reached"
+            title="Šiandienos klausimas jau užduotas"
+            description={`Nemokamai – ${limitText}. Grįžkite rytoj arba gaukite Premium ir klauskite runų neribotai.`}
+          />
+        )}
+
         {/* Klausimo forma */}
-        {!result && !isDrawing && (
+        {!result && !isDrawing && !limitReached && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -180,10 +150,16 @@ export function YesNoRune() {
                   Traukti Runą
                 </Button>
               </motion.div>
+              {!isPremium && (
+                <p className="mt-4 text-center text-sm text-gray-400">
+                  Nemokamai – {limitText}.{' '}
+                  <Link to="/premium" className="font-semibold text-amber-400 hover:text-amber-300">
+                    Neribotai su Premium
+                  </Link>
+                </p>
+              )}
               <ReadingDisclaimer />
             </div>
-
-
           </motion.div>
         )}
 
@@ -256,79 +232,14 @@ export function YesNoRune() {
             </div>
 
             {/* Atsakymas - tik kai atversta */}
-            {isRevealed && answerConfig && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
-              >
-                {/* Atsakymas */}
-                <div
-                  className={`bg-linear-to-br ${answerConfig.bgColor} border-2 ${answerConfig.borderColor} rounded-xl text-center`}
-                  style={{ padding: '2rem', boxShadow: '0 0 40px rgba(147, 51, 234, 0.2)' }}
-                >
-                  <div className="flex items-center justify-center gap-3 mb-4">
-                    <answerConfig.icon className={`w-10 h-10 ${answerConfig.color}`} />
-                    <span className={`text-5xl font-cinzel font-bold ${answerConfig.color}`}>
-                      {answerConfig.text}
-                    </span>
-                    <answerConfig.icon className={`w-10 h-10 ${answerConfig.color}`} />
-                  </div>
-                  <p className="text-gray-300 text-lg">
-                    {answerConfig.description}
-                  </p>
-                </div>
-
-                {/* Runos interpretacija */}
-                <div className="bg-gray-800/50 border-2 border-amber-600/30 rounded-xl" style={{ padding: '1.5rem', boxShadow: '0 0 25px rgba(217, 119, 6, 0.2)' }}>
-                  <div className="flex items-start gap-4">
-                    <span
-                      className="text-4xl text-amber-400"
-                      style={{
-                        transform: result.orientation === 'reversed' ? 'rotate(180deg)' : 'none',
-                      }}
-                    >
-                      {result.rune.symbol}
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-white font-cinzel font-semibold text-lg">
-                          {result.rune.name}
-                        </span>
-                        {result.orientation === 'reversed' && (
-                          <span className="text-xs text-red-400 bg-red-500/10 px-2 py-0.5 rounded">
-                            Apversta
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-gray-400 text-sm mb-3">{result.rune.meaning}</p>
-                      <p className="text-gray-300 text-base leading-relaxed">
-                        {result.orientation === 'reversed' && result.rune.reversed_interpretation
-                          ? result.rune.reversed_interpretation
-                          : result.rune.interpretation}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <AIPremiumBanner />
-
-                {/* Patarimas */}
-                <div className="bg-purple-900/20 border border-purple-500/30 rounded-xl" style={{ padding: '1rem' }}>
-                  <p className="text-purple-300 text-sm text-center">
-                    💡 <strong>Atmink:</strong> Runos rodo tendencijas ir energijas, ne absoliutų likimą.
-                    Galutinis sprendimas visada priklauso nuo tavęs.
-                  </p>
-                </div>
-
-                {/* Naujas būrimas */}
-                <div className="flex justify-center pt-4">
-                  <Button onClick={reset} variant="ghost" size="md">
-                    <RotateCcw className="w-5 h-5" />
-                    Naujas klausimas
-                  </Button>
-                </div>
-              </motion.div>
+            {isRevealed && (
+              <YesNoResult
+                rune={result.rune}
+                orientation={result.orientation}
+                answer={result.answer}
+                question={question}
+                onReset={reset}
+              />
             )}
           </motion.div>
         )}
