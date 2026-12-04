@@ -1,6 +1,8 @@
 // Google Analytics 4 - Custom Events
 // https://developers.google.com/analytics/devguides/collection/ga4/events
 
+import type { Plan } from '../config/access'
+
 declare global {
   interface Window {
     gtag: (...args: unknown[]) => void
@@ -16,8 +18,20 @@ function gtag(...args: unknown[]) {
 // ==========================================
 // PAGE VIEWS (SPA route changes)
 // ==========================================
-export function trackPageView(path: string, title?: string) {
+let lastTrackedPath: string | null = null
+
+/**
+ * Puslapio peržiūra. Kviečiama iš useSEO – tik tada, kai naujo puslapio pavadinimas jau nustatytas
+ * (kitaip GA gautų ankstesnio puslapio pavadinimą). To paties adreso iš eilės antrą kartą nesiunčia,
+ * nebent `force` – kai lankytojas ką tik sutiko su slapukais.
+ */
+export function trackPageView(path: string, title: string, force = false) {
+  if (typeof window === 'undefined' || !window.gtag) return
+  if (!force && path === lastTrackedPath) return
+  lastTrackedPath = path
   gtag('event', 'page_view', {
+    // Pilnas adresas su užklausos dalimi – iš jo GA nustato UTM kampanijas
+    page_location: window.location.href,
     page_path: path,
     page_title: title,
   })
@@ -98,15 +112,28 @@ export function trackPremiumPageView() {
   gtag('event', 'premium_page_viewed')
 }
 
-export function trackCheckoutStarted(planType: string) {
-  gtag('event', 'checkout_started', {
-    plan_type: planType,
+function planItem(plan: Plan) {
+  return { item_id: plan.id, item_name: `Premium – ${plan.name}`, price: plan.amount, quantity: 1 }
+}
+
+/** GA4 standartinis įvykis „begin_checkout" – lankytojas išeina mokėti į Stripe */
+export function trackCheckoutStarted(plan: Plan) {
+  gtag('event', 'begin_checkout', {
+    currency: 'EUR',
+    value: plan.amount,
+    items: [planItem(plan)],
   })
 }
 
-export function trackSubscriptionCreated(planType: string) {
-  gtag('event', 'subscription_created', {
-    plan_type: planType,
+/**
+ * GA4 standartinis įvykis „purchase" – GA skydelyje jis pažymėtas kaip pagrindinis (key event),
+ * iš jo skaičiuojamos pajamos. `transactionId` – Stripe sesijos ID: pagal jį GA atmeta pasikartojimus.
+ * Jei planas nežinomas (pvz. mokėta kitoje kortelėje), pirkimas užfiksuojamas be sumos.
+ */
+export function trackPurchase(transactionId: string, plan?: Plan) {
+  gtag('event', 'purchase', {
+    transaction_id: transactionId,
+    ...(plan ? { currency: 'EUR', value: plan.amount, items: [planItem(plan)] } : {}),
   })
 }
 

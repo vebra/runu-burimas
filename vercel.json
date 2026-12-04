@@ -52,8 +52,5 @@
         { "key": "Cache-Control", "value": "no-cache" }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/((?!assets|icons|screenshots|manifest.json|robots.txt|sitemap.xml|og-image.png|sw.js|logo.png|logo.webp|browserconfig.xml).*)", "destination": "/index.html" }
   ]
 }

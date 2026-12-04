@@ -2,6 +2,10 @@
  * Post-build script: generates per-route HTML files with correct meta tags.
  * This ensures Google and social media crawlers see correct title/description/OG
  * without needing SSR or a headless browser.
+ *
+ * It also decides which URLs exist: vercel.json has no catch-all rewrite, so a URL without
+ * a generated file gets dist/404.html with a real 404 status (no "soft 404" in Search Console).
+ * EVERY route in src/App.tsx must therefore be listed here.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
@@ -11,7 +15,8 @@ const BASE_URL = 'https://www.runes.lt'
 const SITE_NAME = 'Runų Būrimas'
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`
 
-// Public routes with SEO meta data (must match useSEO() calls in each page)
+// All app routes with SEO meta data (must match useSEO() calls in each page).
+// `noindex: true` marks account pages that must stay out of search results.
 const routes = [
   {
     path: '/dienos-runa',
@@ -78,13 +83,43 @@ const routes = [
     title: 'Naudojimo Sąlygos',
     description: 'Runų Būrimo naudojimo sąlygos ir taisyklės.',
   },
+  {
+    path: '/dienorastis',
+    title: 'Runų Dienoraštis',
+    description: 'Asmeninis mistinis dienoraštis — užrašykite mintis, priskirkite dienos runą ir stebėkite savo dvasinę kelionę.',
+  },
+  {
+    path: '/prisijungti',
+    title: 'Prisijungimas',
+    description: 'Prisijunkite prie Runų Būrimo — išsaugokite savo būrimus, kasdienę runą ir mėgstamas runas.',
+    noindex: true,
+  },
+  {
+    path: '/profilis',
+    title: 'Profilis',
+    description: 'Jūsų Runų Būrimo profilis — statistika, pasiekimai, būrimų istorija ir mėgstamos runos.',
+    noindex: true,
+  },
+  {
+    path: '/istorija',
+    title: 'Būrimų Istorija',
+    description: 'Jūsų visų atliktų Elder Futhark runų būrimų ir kasdienių runų istorija.',
+    noindex: true,
+  },
 ]
+
+// Served by Vercel with a 404 status for every URL that has no file. It is the same app shell,
+// so the React "page not found" screen still renders.
+const notFound = {
+  path: '/404',
+  title: 'Puslapis Nerastas',
+  description: 'Puslapis nerastas. Grįžkite į Runų Būrimo pradžią.',
+  noindex: true,
+}
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf-8')
 
-let count = 0
-
-for (const route of routes) {
+function render(route) {
   const fullTitle = `${route.title} | ${SITE_NAME}`
   const canonicalUrl = `${BASE_URL}${route.path}`
 
@@ -140,6 +175,21 @@ for (const route of routes) {
       `<meta name="twitter:url" content="${canonicalUrl}"`
     )
 
+  if (route.noindex) {
+    html = html.replace(
+      /<meta name="robots" content="[^"]*"/,
+      '<meta name="robots" content="noindex, nofollow"'
+    )
+  }
+
+  return html
+}
+
+let count = 0
+
+for (const route of routes) {
+  const html = render(route)
+
   // Write to dist/path/index.html (e.g. dist/dienos-runa/index.html)
   const dir = join(DIST, route.path)
   if (!existsSync(dir)) {
@@ -149,4 +199,11 @@ for (const route of routes) {
   count++
 }
 
-console.log(`✓ Generated ${count} prerendered HTML files with per-route meta tags`)
+// The 404 page must not claim to be a real page: no canonical / og:url pointing anywhere
+const notFoundHtml = render(notFound)
+  .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '')
+  .replace(/\s*<meta property="og:url" content="[^"]*"\s*\/?>/, '')
+  .replace(/\s*<meta name="twitter:url" content="[^"]*"\s*\/?>/, '')
+writeFileSync(join(DIST, '404.html'), notFoundHtml, 'utf-8')
+
+console.log(`✓ Generated ${count} prerendered HTML files with per-route meta tags + 404.html`)

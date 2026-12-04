@@ -9,6 +9,7 @@ import { useSEO } from '../hooks/useSEO'
 import { Button } from '../components/common/Button'
 import { Input } from '../components/common/Input'
 import { useToast } from '../hooks/useToast'
+import { trackLogin, trackSignUp } from '../lib/analytics'
 
 export function Auth() {
   useSEO({
@@ -38,12 +39,14 @@ export function Auth() {
 
   const handleLogin = async (email: string, password: string) => {
     await signIn(email, password)
+    trackLogin()
     toast.success('Sėkmingai prisijungta!')
     navigate('/')
   }
 
   const handleSignup = async (email: string, password: string) => {
     await signUp(email, password)
+    trackSignUp()
     toast.success('Registracija sėkminga! Patikrinkite el. paštą.')
   }
 

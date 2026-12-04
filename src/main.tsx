@@ -4,7 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { onCLS, onINP, onLCP, onFCP, onTTFB } from 'web-vitals'
+import { onCLS, onINP, onLCP, onFCP, onTTFB, type Metric } from 'web-vitals'
 import { initAnalyticsFromConsent } from './lib/consent'
 
 // Google Analytics įkeliama tik tada, jei lankytojas anksčiau sutiko su slapukais
@@ -24,14 +24,15 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   })
 }
 
-// Send Web Vitals to Google Analytics 4
-function sendToGA({ name, delta, id }: { name: string; delta: number; id: string }) {
+// Web Vitals siunčiami į Google Analytics 4 (GA4 parametrų formatu, kaip rekomenduoja web-vitals biblioteka)
+function sendToGA({ name, delta, value, id, rating }: Metric) {
   if (typeof gtag === 'function') {
     gtag('event', name, {
-      event_category: 'Web Vitals',
-      value: Math.round(name === 'CLS' ? delta * 1000 : delta),
-      event_label: id,
-      non_interaction: true,
+      value: delta,
+      metric_id: id,
+      metric_value: value,
+      metric_delta: delta,
+      metric_rating: rating,
     })
   }
 }

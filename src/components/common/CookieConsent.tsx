@@ -25,7 +25,7 @@ export function CookieConsent() {
   const choose = (consent: Consent) => {
     setConsent(consent)
     // Sutikus – užfiksuojame dabartinio puslapio peržiūrą (iki tol analitika nebuvo įkelta)
-    if (consent === 'accepted') trackPageView(window.location.pathname, document.title)
+    if (consent === 'accepted') trackPageView(window.location.pathname, document.title, true)
     setVisible(false)
   }
 

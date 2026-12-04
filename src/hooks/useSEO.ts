@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { trackPageView } from '../lib/analytics'
 
 const SITE_NAME = 'Runų Būrimas'
 const BASE_URL = 'https://www.runes.lt'
@@ -72,6 +73,8 @@ export function useSEO(config: SEOConfig = {}) {
     // Title
     const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE
     document.title = fullTitle
+    // Peržiūra siunčiama čia, o ne keičiantis adresui – tik dabar pavadinimas tikrai naujo puslapio
+    trackPageView(location.pathname, fullTitle)
 
     // Primary meta
     setMetaTag('title', fullTitle)

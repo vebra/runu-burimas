@@ -30,11 +30,14 @@ export function getConsent(): Consent | null {
 
 /** Įkelia Google Analytics (vieną kartą). Kviečiama tik esant sutikimui. */
 export function enableAnalytics() {
-  if (analyticsLoaded || typeof window === 'undefined') return
-  analyticsLoaded = true
+  if (typeof window === 'undefined') return
 
+  // Vėliavėlę nuimame kiekvieną kartą – kitaip atšaukus ir vėl davus sutikimą analitika liktų išjungta
   const disableFlags = window as unknown as Record<string, boolean>
   disableFlags[`ga-disable-${GA_ID}`] = false
+
+  if (analyticsLoaded) return
+  analyticsLoaded = true
 
   window.dataLayer = window.dataLayer || []
   window.gtag = function gtag() {
@@ -49,7 +52,8 @@ export function enableAnalytics() {
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   })
-  // Puslapių peržiūras siunčia usePageTracking – automatinė peržiūra išjungta, kad nesidubliuotų
+  // Puslapių peržiūras siunčia useSEO (kai jau žinomas puslapio pavadinimas) – automatinė peržiūra išjungta,
+  // kad nesidubliuotų. GA skydelyje turi būti išjungta ir „Page changes based on browser history events".
   window.gtag('config', GA_ID, { send_page_view: false })
 
   const script = document.createElement('script')

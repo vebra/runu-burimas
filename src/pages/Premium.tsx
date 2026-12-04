@@ -11,8 +11,28 @@ import { FeatureComparison } from '../components/premium/FeatureComparison'
 import { PremiumFaq } from '../components/premium/PremiumFaq'
 import { PremiumActive } from '../components/premium/PremiumActive'
 import { ActivationCode } from '../components/premium/ActivationCode'
-import { ACTIVE_PLANS, BEST_VALUE_PLAN, PREMIUM_BENEFITS, formatEur, pricePerMonth, type Plan } from '../config/access'
-import { trackPremiumPageView, trackCheckoutStarted, trackSubscriptionCreated } from '../lib/analytics'
+import { ACTIVE_PLANS, BEST_VALUE_PLAN, PLANS, PREMIUM_BENEFITS, formatEur, pricePerMonth, type Plan } from '../config/access'
+import { trackPremiumPageView, trackCheckoutStarted, trackPurchase } from '../lib/analytics'
+
+/** Planas, kurį lankytojas pasirinko prieš išeidamas mokėti į Stripe – grįžus iš jo GA sužino pirkimo sumą */
+const PENDING_PLAN_KEY = 'rune-app-pending-plan'
+
+function rememberPendingPlan(plan: Plan) {
+  try {
+    sessionStorage.setItem(PENDING_PLAN_KEY, plan.id)
+  } catch {
+    // sessionStorage nepasiekiama – pirkimas GA bus užfiksuotas be sumos
+  }
+}
+
+function readPendingPlan(): Plan | undefined {
+  try {
+    const id = sessionStorage.getItem(PENDING_PLAN_KEY)
+    return PLANS.find((plan) => plan.id === id)
+  } catch {
+    return undefined
+  }
+}
 
 const PLAN_AMOUNTS = ACTIVE_PLANS.map((plan) => plan.amount)
 const PRICE_FROM = BEST_VALUE_PLAN ? ` Premium narystė nuo ${formatEur(pricePerMonth(BEST_VALUE_PLAN))}/mėn.` : ''
@@ -52,7 +72,7 @@ export function Premium() {
     if (checkoutStatus === 'success' && sessionId) {
       verifySession(sessionId).then((success) => {
         if (success) {
-          trackSubscriptionCreated('stripe')
+          trackPurchase(sessionId, readPendingPlan())
           toast.success('Sveikiname! Jūsų Premium prenumerata aktyvuota!')
         } else {
           toast.error('Nepavyko patvirtinti prenumeratos. Pabandykite atnaujinti puslapį.')
@@ -75,9 +95,10 @@ export function Premium() {
       return
     }
 
-    trackCheckoutStarted(plan.id)
+    trackCheckoutStarted(plan)
     const url = await createCheckout(plan.stripePriceId)
     if (url) {
+      rememberPendingPlan(plan)
       window.location.href = url
     } else {
       toast.error('Nepavyko sukurti užsakymo. Bandykite dar kartą.')

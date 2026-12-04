@@ -11,7 +11,6 @@ import { ChatWidget } from './components/common/ChatWidget'
 import { PageTransition } from './components/common/PageTransition'
 import { useAuth, AuthProvider } from './hooks/useAuth'
 import { PremiumProvider } from './hooks/usePremium'
-import { usePageTracking } from './hooks/useAnalytics'
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })))
@@ -84,6 +83,8 @@ function AnimatedRoutes() {
 
   return (
     <AnimatePresence mode="wait">
+      {/* Pridedant naują maršrutą, jį būtina įrašyti ir į scripts/generate-meta.mjs – adresai,
+          kuriems ten nesugeneruotas HTML failas, serveryje grąžina 404 būseną */}
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageTransition><ErrorBoundary><Home /></ErrorBoundary></PageTransition>} />
         <Route path="/dienos-runa" element={<PageTransition><ErrorBoundary><DailyRune /></ErrorBoundary></PageTransition>} />
@@ -111,7 +112,6 @@ function AnimatedRoutes() {
 
 function AppContent() {
   const { user, signOut } = useAuth()
-  usePageTracking()
 
   return (
     <div className="min-h-screen bg-gray-950 text-white flex flex-col relative">
