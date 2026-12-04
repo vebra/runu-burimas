@@ -50,7 +50,13 @@ export function useAIInterpretation(): UseAIInterpretationReturn {
       })
 
       if (response.error) {
-        throw new Error(response.error.message || 'Nepavyko gauti interpretacijos')
+        // Techninės serverio klaidos lankytojui nerodomos – tik suprantamas paaiškinimas
+        const status = (response.error as { context?: { status?: number } }).context?.status
+        throw new Error(
+          status === 429
+            ? 'Per daug užklausų. Pabandykite po kelių minučių.'
+            : 'AI interpretacija šiuo metu nepasiekiama. Pabandykite vėliau.'
+        )
       }
 
       setInterpretation(response.data.interpretation)
