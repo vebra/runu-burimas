@@ -139,7 +139,6 @@ export const stats: { icon: IconType; value: string; label: string; borderClass:
   },
 ]
 
-export const ELDER_FUTHARK = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ', 'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛖ', 'ᛗ', 'ᛚ', 'ᛜ', 'ᛞ', 'ᛟ']
 
 /** Pradžios puslapio struktūriniai duomenys (JSON-LD). WebApplication schema yra index.html faile. */
 export const homeJsonLd = [

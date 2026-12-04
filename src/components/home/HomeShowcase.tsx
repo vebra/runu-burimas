@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Sparkles, ArrowRight, Star, Zap, Moon } from 'lucide-react'
-import { ELDER_FUTHARK } from './homeData'
 import { LibraryLink } from './HomeSections'
+import wheelWide1024 from '../../assets/elder-futhark-ratas-1024.webp'
+import wheelWide1536 from '../../assets/elder-futhark-ratas-1536.webp'
+import wheelSquare640 from '../../assets/elder-futhark-ratas-kvadratas-640.webp'
+import wheelSquare1024 from '../../assets/elder-futhark-ratas-kvadratas-1024.webp'
 
 /** Elder Futhark runų pristatymo kortelė */
 export function ElderFutharkSection() {
@@ -22,8 +25,6 @@ export function ElderFutharkSection() {
         }}
       >
         <div className="relative z-10 flex flex-col items-center gap-5">
-          <span className="text-5xl sm:text-6xl" aria-hidden="true">⚔️</span>
-
           <h2 className="display-lg text-white">Elder Futhark Runos</h2>
 
           <p className="quote-lg">„Kiekviena runa turi unikalią reikšmę ir energiją"</p>
@@ -32,22 +33,27 @@ export function ElderFutharkSection() {
             24 senovės germanų runos, naudotos nuo <span className="font-semibold text-amber-400">II</span> iki <span className="font-semibold text-amber-400">VIII</span> amžiaus.
           </p>
 
-          <div className="grid grid-cols-6 gap-1 sm:grid-cols-8 sm:gap-2 md:grid-cols-12" aria-hidden="true">
-            {ELDER_FUTHARK.map((rune, i) => (
-              <motion.span
-                key={rune}
-                initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.03, type: 'spring', stiffness: 200 }}
-                whileHover={{ scale: 1.3 }}
-                className="rune-symbol flex h-11 w-11 items-center justify-center rounded-lg text-3xl text-amber-400 transition-colors hover:bg-amber-500/10 hover:text-amber-200 md:h-12 md:w-12"
-                style={{ textShadow: '0 0 10px rgba(212, 175, 55, 0.5)' }}
-              >
-                {rune}
-              </motion.span>
-            ))}
-          </div>
+          {/* Telefone – kvadratinė iškarpa (tik ratas), kad runos būtų didesnės; plačiau – visa nuotrauka */}
+          <picture className="block w-full">
+            <source
+              media="(min-width: 640px)"
+              srcSet={`${wheelWide1024} 1024w, ${wheelWide1536} 1536w`}
+              sizes="(min-width: 896px) 800px, calc(100vw - 144px)"
+              width={1536}
+              height={1024}
+            />
+            <img
+              src={wheelSquare640}
+              srcSet={`${wheelSquare640} 640w, ${wheelSquare1024} 1024w`}
+              sizes="calc(100vw - 80px)"
+              width={1024}
+              height={1024}
+              loading="lazy"
+              decoding="async"
+              alt="Akmeninis Elder Futhark ratas su visomis 24 runomis ir jų pavadinimais: nuo Fehu iki Othala, centre – Pasaulio medis Yggdrasil"
+              className="aspect-square w-full rounded-2xl border border-amber-500/30 object-cover shadow-2xl shadow-amber-900/30 sm:aspect-3/2"
+            />
+          </picture>
 
           <LibraryLink />
         </div>
