@@ -18,6 +18,7 @@ import { PremiumPaywall } from '../components/premium/PremiumPaywall'
 import { SpreadDrawingAnimation } from '../components/spread/SpreadDrawingAnimation'
 import { KuciosAbout } from '../components/kucios/KuciosAbout'
 import { KuciosCountdown } from '../components/kucios/KuciosCountdown'
+import { KuciosPicture } from '../components/kucios/KuciosPicture'
 import { KuciosResult, type KuciosDraw } from '../components/kucios/KuciosResult'
 import { YearRunesCta } from '../components/year/YearRunesCta'
 import { KUCIOS_LABELS, KUCIOS_POSITIONS, KUCIOS_TYPE, drawKuciosRunes } from '../components/kucios/kuciosData'
@@ -29,6 +30,8 @@ export function KuciosReading() {
     title: 'Kūčių Būrimas Runomis',
     description: `Kūčių būrimas runomis — trys Elder Futhark runos atskleis, ką palikti senuosiuose metuose, ką pasiimti ir ko laukti naujaisiais. Atviras tik gruodžio ${KUCIOS_DAYS.first}–${KUCIOS_DAYS.last} d.`,
     keywords: 'Kūčių burtai, Kūčių būrimas, Kūčių nakties burtai, būrimas runomis, Kalėdų burtai, naujų metų būrimas, Elder Futhark',
+    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    image: 'https://www.runes.lt/og-kuciu-burimas.jpg',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -118,6 +121,7 @@ export function KuciosReading() {
         {/* Būrimas uždarytas ir šiemet dar netrauktas – rodoma, kada atsivers */}
         {kucios.state !== 'open' && !hasDrawn && (
           <div className="flex flex-col gap-8">
+            <KuciosPicture />
             <KuciosCountdown kucios={kucios} />
             <YearRunesCta year={year} />
           </div>
@@ -187,6 +191,9 @@ export function KuciosReading() {
             {complete && <KuciosResult draws={draws} year={year} />}
           </motion.div>
         )}
+
+        {/* Kai būrimas atviras ar jau atliktas, nuotrauka rodoma žemiau – kad mygtukas ir runos liktų ekrano viršuje */}
+        {(kucios.state === 'open' || hasDrawn) && <KuciosPicture className="mt-16" />}
 
         <KuciosAbout />
       </div>

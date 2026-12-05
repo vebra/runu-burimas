@@ -102,6 +102,8 @@ const routes = [
     path: '/kuciu-burimas',
     title: 'Kūčių Būrimas Runomis',
     description: 'Kūčių būrimas runomis — trys Elder Futhark runos atskleis, ką palikti senuosiuose metuose, ką pasiimti ir ko laukti naujaisiais. Atviras tik gruodžio 24–26 d.',
+    image: `${BASE_URL}/og-kuciu-burimas.jpg`,
+    imageAlt: 'Kūčių būrimas runomis – trys švytinčios runos ant šventinio stalo',
   },
   {
     path: '/prisijungti',
@@ -189,6 +191,16 @@ function render(route) {
       /<meta name="twitter:url" content="[^"]*"/,
       `<meta name="twitter:url" content="${canonicalUrl}"`
     )
+
+  // Route's own share picture (must be 1200x630 like the default one – the size tags stay as they are)
+  if (route.image) {
+    html = html
+      .replace(/<meta property="og:image" content="[^"]*"/, `<meta property="og:image" content="${route.image}"`)
+      .replace(/<meta name="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${route.image}"`)
+    if (route.imageAlt) {
+      html = html.replace(/<meta name="twitter:image:alt" content="[^"]*"/, `<meta name="twitter:image:alt" content="${route.imageAlt}"`)
+    }
+  }
 
   if (route.noindex) {
     html = html.replace(
