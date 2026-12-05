@@ -32,6 +32,8 @@ export const termsSections: TermsSection[] = [
 • **Taip/Ne būrimas** – ${FREE_PLAN_TEXT.yesNo} (kalendorinė savaitė, nuo pirmadienio)
 • **Trys Runos** – ${FREE_PLAN_TEXT.threeRune} išbandymui (vieną kartą, registruotiems nariams)
 • **Būrimų istorija** – ${FREE_PLAN_TEXT.history}
+• **12 Runų Metams** – nemokamai atveriamas ${FREE_PLAN_TEXT.yearRunes}, likę mėnesiai, AI metų prognozė ir metų lapas – su Premium
+• **Kūčių Būrimas** – atviras tik gruodžio 24–26 d., vienas būrimas per metus
 
 **Tik su Premium prenumerata:**
 • **5 Runų Kryžius** – situacijos analizė

@@ -5,6 +5,7 @@ import { DesktopHero } from '../components/home/DesktopHero'
 import { AboutSection, FeaturesSection, StatsSection } from '../components/home/HomeSections'
 import { ElderFutharkSection, CtaSection } from '../components/home/HomeShowcase'
 import { PremiumTeaser } from '../components/home/PremiumTeaser'
+import { SeasonalBanner } from '../components/home/SeasonalBanner'
 import { homeJsonLd } from '../components/home/homeData'
 
 export function Home() {
@@ -31,6 +32,7 @@ export function Home() {
         </div>
       )}
 
+      <SeasonalBanner />
       <AboutSection />
       <FeaturesSection />
       <PremiumTeaser />

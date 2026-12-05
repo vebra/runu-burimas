@@ -149,6 +149,8 @@ const PATH_LABELS: Record<string, string> = {
   '/premium': 'Premium',
   '/horoskopas': 'Runų Horoskopas',
   '/dienorastis': 'Runų Dienoraštis',
+  '/metu-runos': '12 Runų Metams',
+  '/kuciu-burimas': 'Kūčių Būrimas',
   '/profilis': 'Profilis',
   '/istorija': 'Būrimų Istorija',
   '/prisijungti': 'Prisijungimas',

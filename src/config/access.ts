@@ -11,7 +11,17 @@ export const FREE_LIMITS = {
   threeRuneTotal: 1,
   /** Kiek naujausių istorijos įrašų mato nemokamas vartotojas */
   historyItems: 1,
+  /** „12 runų metams": kiek pirmųjų mėnesių (nuo sausio) atveriama nemokamai – likę tik su Premium */
+  yearRuneMonths: 1,
 } as const
+
+/**
+ * Kas gali atlikti Kūčių būrimą (atviras tik gruodžio 24–26 d., vienas būrimas per metus):
+ * 'everyone' – visi lankytojai, 'registered' – tik registruoti nariai, 'premium' – tik Premium nariai.
+ * AI interpretacija visais atvejais lieka tik Premium.
+ */
+export type KuciosAccess = 'everyone' | 'registered' | 'premium'
+export const KUCIOS_ACCESS = 'everyone' as KuciosAccess
 
 /** Būrimai, prieinami tik su Premium (be nemokamų bandymų) */
 export const PREMIUM_ONLY_DIVINATIONS = ['five_rune_cross', 'seven_rune_map', 'love_reading', 'celtic_cross'] as const
@@ -133,6 +143,7 @@ export const PREMIUM_BENEFITS = [
   '7 Runų Gyvenimo Žemėlapis',
   'Meilės Būrimas — santykių įžvalgos',
   'Keltų Kryžius — 10 runų būrimas',
+  '12 runų metams — visų metų prognozė pagal mėnesius',
   'AI interpretacijos kiekvienam būrimui',
   'Savaitinės, mėnesinės ir metinės horoskopo prognozės',
   'Runų dienoraštis ir pilna būrimų istorija',

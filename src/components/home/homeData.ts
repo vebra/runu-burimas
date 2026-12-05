@@ -1,4 +1,4 @@
-import { Sparkles, Calendar, BookOpen, Type, Crown, Compass, Star, Moon, HelpCircle, Heart, TrendingUp, Zap } from 'lucide-react'
+import { Sparkles, Calendar, CalendarRange, BookOpen, Type, Crown, Compass, Star, Moon, HelpCircle, Heart, TrendingUp, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 type IconType = ComponentType<{ className?: string }>
@@ -60,6 +60,15 @@ export const features: Feature[] = [
     premium: false,
   },
   {
+    icon: CalendarRange,
+    title: '12 Runų Metams',
+    description: 'Po vieną runą kiekvienam metų mėnesiui – sausio runa nemokamai',
+    path: '/metu-runos',
+    color: 'from-amber-500 to-orange-600',
+    glowColor: 'rgba(245, 158, 11, 0.5)',
+    premium: true,
+  },
+  {
     icon: Crown,
     title: '5 Runų Kryžius',
     description: 'Situacijos analizė su praktiniais veiksmais',
@@ -118,7 +127,7 @@ export const features: Feature[] = [
 export const stats: { icon: IconType; value: string; label: string; borderClass: string; gradient: string }[] = [
   {
     icon: Sparkles,
-    value: '7',
+    value: '8',
     label: 'Būrimo būdai',
     borderClass: 'border-purple-500/30 hover:border-purple-400/50',
     gradient: 'from-purple-600 to-violet-600',

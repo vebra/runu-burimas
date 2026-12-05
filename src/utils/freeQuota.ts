@@ -57,15 +57,25 @@ export function addUsage(key: string, period: string): number {
   return current + 1
 }
 
+/** Išsaugo nurodytam periodui skirtus duomenis (pvz. metų runas – periodas „2027") */
+export function savePeriodData<T>(key: string, period: string, data: T) {
+  const map = readAll()
+  map[key] = { period, count: 1, data }
+  writeAll(map)
+}
+
+/** Grąžina nurodytam periodui išsaugotus duomenis arba null, jei jų nėra ar jie kito periodo */
+export function loadPeriodData<T>(key: string, period: string): T | null {
+  const entry = readAll()[key]
+  return entry && entry.period === period && entry.data !== undefined ? (entry.data as T) : null
+}
+
 /** Išsaugo šiandienai skirtus duomenis (pvz. neprisijungusio lankytojo dienos runą) */
 export function saveDailyData<T>(key: string, data: T) {
-  const map = readAll()
-  map[key] = { period: localDateKey(), count: 1, data }
-  writeAll(map)
+  savePeriodData(key, localDateKey(), data)
 }
 
 /** Grąžina šiandien išsaugotus duomenis arba null, jei jų nėra ar jie vakarykščiai */
 export function loadDailyData<T>(key: string): T | null {
-  const entry = readAll()[key]
-  return entry && entry.period === localDateKey() && entry.data !== undefined ? (entry.data as T) : null
+  return loadPeriodData<T>(key, localDateKey())
 }

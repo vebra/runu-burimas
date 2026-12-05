@@ -15,6 +15,11 @@ const BASE_URL = 'https://www.runes.lt'
 const SITE_NAME = 'Runų Būrimas'
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`
 
+// Year the "12 runes for the year" page is about: from November on it is next year
+// (same rule as readingYear() in src/config/seasonal.ts).
+const today = new Date()
+const READING_YEAR = today.getMonth() >= 10 ? today.getFullYear() + 1 : today.getFullYear()
+
 // All app routes with SEO meta data (must match useSEO() calls in each page).
 // `noindex: true` marks account pages that must stay out of search results.
 const routes = [
@@ -87,6 +92,16 @@ const routes = [
     path: '/dienorastis',
     title: 'Runų Dienoraštis',
     description: 'Asmeninis mistinis dienoraštis — užrašykite mintis, priskirkite dienos runą ir stebėkite savo dvasinę kelionę.',
+  },
+  {
+    path: '/metu-runos',
+    title: `12 Runų ${READING_YEAR} Metams`,
+    description: `12 runų metams — po vieną Elder Futhark runą kiekvienam ${READING_YEAR} metų mėnesiui. Sausio runa nemokamai, visų metų prognozė ir metų lapas su Premium.`,
+  },
+  {
+    path: '/kuciu-burimas',
+    title: 'Kūčių Būrimas Runomis',
+    description: 'Kūčių būrimas runomis — trys Elder Futhark runos atskleis, ką palikti senuosiuose metuose, ką pasiimti ir ko laukti naujaisiais. Atviras tik gruodžio 24–26 d.',
   },
   {
     path: '/prisijungti',

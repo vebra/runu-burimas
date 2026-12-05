@@ -19,6 +19,7 @@ export const navLinks: NavLink[] = [
 
 /** Premium būrimų nuorodos (išskleidžiamame ir mobiliajame meniu) */
 export const premiumLinks: NavLink[] = [
+  { path: '/metu-runos', label: '12 Runų Metams', icon: '🗓️' },
   { path: '/penkiu-runu-kryzius', label: '5 Runų Kryžius', icon: '✨' },
   { path: '/septiniu-runu-zemelapis', label: '7 Runų Žemėlapis', icon: '🗺️' },
   { path: '/meiles-skaitymas', label: 'Meilės Būrimas', icon: '💕' },

@@ -10,7 +10,11 @@ interface RuneData {
   position: string
 }
 
-export type SpreadType = 'daily' | 'three_rune' | 'five_rune' | 'seven_rune' | 'yes_no' | 'celtic_cross' | 'love_reading'
+/**
+ * Būrimo tipas, siunčiamas `interpret-runes` funkcijai. Tipams, kurių aprašymo serveryje nėra
+ * (pvz. `year_runes`, `kucios`), būrimo esmė nusakoma klausimo tekste.
+ */
+export type SpreadType = 'daily' | 'three_rune' | 'five_rune' | 'seven_rune' | 'yes_no' | 'celtic_cross' | 'love_reading' | 'year_runes' | 'kucios'
 
 interface UseAIInterpretationReturn {
   interpretation: string | null

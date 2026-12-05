@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import { FREE_PLAN_TEXT } from '../../config/freePlanText'
+import { KUCIOS_ACCESS } from '../../config/access'
 
 interface Row {
   name: string
@@ -16,6 +17,11 @@ const ROWS: Row[] = [
   { name: 'Taip/Ne Būrimas', free: FREE_PLAN_TEXT.yesNoShort, premium: 'Neribotai' },
   { name: 'Trijų Runų Būrimas', free: FREE_PLAN_TEXT.threeRuneShort, premium: 'Neribotai' },
   { name: 'Būrimų istorija', free: FREE_PLAN_TEXT.historyShort, premium: 'Visa' },
+  { name: '12 Runų Metams', free: FREE_PLAN_TEXT.yearRunesShort, premium: 'Visi 12 mėn.' },
+  {
+    name: 'Kūčių Būrimas (gruodžio 24–26 d.)',
+    free: KUCIOS_ACCESS === 'everyone' ? true : KUCIOS_ACCESS === 'registered' ? 'registruotiems' : false,
+  },
   { name: 'Runų Dienoraštis', free: false },
   { name: '5 Runų Kryžius', free: false },
   { name: '7 Runų Gyvenimo Žemėlapis', free: false },

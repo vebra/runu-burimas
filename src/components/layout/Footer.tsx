@@ -10,6 +10,7 @@ const footerColumns = [
       { to: '/taip-ne', label: 'Taip ar Ne' },
       { to: '/trys-runos', label: 'Trijų Runų Būrimas' },
       { to: '/horoskopas', label: 'Runų Horoskopas' },
+      { to: '/metu-runos', label: '12 Runų Metams' },
     ],
   },
   {
@@ -18,6 +19,7 @@ const footerColumns = [
       { to: '/biblioteka', label: 'Runų Biblioteka' },
       { to: '/konverteris', label: 'Runų Konverteris' },
       { to: '/dienorastis', label: 'Dienoraštis' },
+      { to: '/kuciu-burimas', label: 'Kūčių Būrimas' },
       { to: '/premium', label: 'Premium' },
     ],
   },

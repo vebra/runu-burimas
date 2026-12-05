@@ -93,6 +93,8 @@ Visos nemokamo plano ribos ir rodomos kainos yra viename faile – `src/config/a
 | Taip/Ne būrimas | 1 per savaitę | neribotai |
 | Trijų runų būrimas | 1 kartą iš viso (tik registruotiems) | neribotai |
 | Būrimų istorija | 1 naujausias įrašas | visa |
+| 12 runų metams (`/metu-runos`) | tik sausio runa | visi 12 mėn., AI prognozė, metų lapas |
+| Kūčių būrimas (`/kuciu-burimas`, tik gruodžio 24–26 d.) | 1 per metus (`KUCIOS_ACCESS`) | 1 per metus + AI |
 | Dienoraštis (nauji įrašai), 5 / 7 runų, Meilės būrimas, Keltų Kryžius, horoskopo prognozės, AI | ✖ | ✔ |
 
 Pakeitus skaičius `FREE_LIMITS` objekte, automatiškai atsinaujina puslapiai, „paywall" tekstai,

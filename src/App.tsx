@@ -32,6 +32,8 @@ const LoveReading = lazy(() => import('./pages/LoveReading').then(m => ({ defaul
 const ReadingHistory = lazy(() => import('./pages/ReadingHistory').then(m => ({ default: m.ReadingHistory })))
 const RuneHoroscope = lazy(() => import('./pages/RuneHoroscope').then(m => ({ default: m.RuneHoroscope })))
 const RuneJournal = lazy(() => import('./pages/RuneJournal').then(m => ({ default: m.RuneJournal })))
+const YearRunes = lazy(() => import('./pages/YearRunes').then(m => ({ default: m.YearRunes })))
+const KuciosReading = lazy(() => import('./pages/KuciosReading').then(m => ({ default: m.KuciosReading })))
 
 // Magical loading fallback component
 function PageLoader() {
@@ -104,6 +106,8 @@ function AnimatedRoutes() {
         <Route path="/istorija" element={<PageTransition><ErrorBoundary><ReadingHistory /></ErrorBoundary></PageTransition>} />
         <Route path="/horoskopas" element={<PageTransition><ErrorBoundary><RuneHoroscope /></ErrorBoundary></PageTransition>} />
         <Route path="/dienorastis" element={<PageTransition><ErrorBoundary><RuneJournal /></ErrorBoundary></PageTransition>} />
+        <Route path="/metu-runos" element={<PageTransition><ErrorBoundary><YearRunes /></ErrorBoundary></PageTransition>} />
+        <Route path="/kuciu-burimas" element={<PageTransition><ErrorBoundary><KuciosReading /></ErrorBoundary></PageTransition>} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>

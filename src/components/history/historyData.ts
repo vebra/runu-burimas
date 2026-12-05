@@ -1,4 +1,6 @@
 import type { Rune } from '../../types/database'
+import { monthNameFromPosition } from '../year/yearRunesData'
+import { KUCIOS_LABELS, type KuciosPosition } from '../kucios/kuciosData'
 
 /** Išsaugoto būrimo įrašas iš „divinations" lentelės */
 export interface DivinationRecord {
@@ -34,6 +36,15 @@ export const DIVINATION_LABELS: Record<string, { name: string; emoji: string }> 
   'seven_rune_map': { name: '7 Runų Žemėlapis', emoji: '🗺️' },
   'love_reading': { name: 'Meilės Būrimas', emoji: '💕' },
   'celtic_cross': { name: 'Keltų Kryžius', emoji: '🔮' },
+  'year_runes': { name: '12 Runų Metams', emoji: '🗓️' },
+  'kucios': { name: 'Kūčių Būrimas', emoji: '🕯️' },
+}
+
+/** Pozicijos pavadinimas istorijoje: metų runoms – mėnuo, Kūčių būrimui – „Palik / Pasiimk / Lauk" */
+export function getPositionLabel(divinationType: string, position: string): string {
+  if (divinationType === 'year_runes') return monthNameFromPosition(position) ?? position
+  if (divinationType === 'kucios') return KUCIOS_LABELS[position as KuciosPosition]?.label ?? position
+  return position
 }
 
 /** Suranda runą pagal jos ID */

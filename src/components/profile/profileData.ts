@@ -47,5 +47,7 @@ export function getDivinationLabel(divinationType: string): string {
     : divinationType === 'seven_rune_map' ? '7 Runų Žemėlapis'
     : divinationType === 'love_reading' ? 'Meilės Būrimas'
     : divinationType === 'celtic_cross' ? 'Keltų Kryžius'
+    : divinationType === 'year_runes' ? '12 Runų Metams'
+    : divinationType === 'kucios' ? 'Kūčių Būrimas'
     : divinationType
 }
