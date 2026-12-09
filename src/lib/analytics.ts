@@ -184,6 +184,13 @@ export function trackSocialClick(network: 'instagram' | 'facebook', placement: s
   })
 }
 
+/** Iššokantis kvietimas sekti socialinius tinklus: parodytas arba uždarytas nepaspaudus */
+export function trackSocialPrompt(action: 'shown' | 'dismissed') {
+  gtag('event', 'social_prompt', {
+    action,
+  })
+}
+
 export function trackNotificationToggle(enabled: boolean) {
   gtag('event', 'notification_toggle', {
     enabled,

@@ -8,6 +8,7 @@ import { ToastProvider } from './components/common/Toast'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { CookieConsent } from './components/common/CookieConsent'
 import { ChatWidget } from './components/common/ChatWidget'
+import { SocialFollowPopup } from './components/common/SocialFollowPopup'
 import { PageTransition } from './components/common/PageTransition'
 import { useAuth, AuthProvider } from './hooks/useAuth'
 import { PremiumProvider } from './hooks/usePremium'
@@ -136,6 +137,8 @@ function AppContent() {
         <Footer />
         {/* Pokalbių mygtukas (z-40) tame pačiame sluoksnyje kaip antraštė ir slapukų juosta (z-50),
             kad neuždengtų atidaryto meniu ir slapukų mygtukų */}
+        {/* Kvietimas sekti soc. tinklus – prieš pokalbių langą, kad atidarytas pokalbis jį uždengtų */}
+        <SocialFollowPopup />
         <ChatWidget />
         <CookieConsent />
       </div>
