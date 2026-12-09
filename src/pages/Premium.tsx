@@ -8,6 +8,7 @@ import { useSEO } from '../hooks/useSEO'
 import { useToast } from '../hooks/useToast'
 import { PlanSelector } from '../components/premium/PlanSelector'
 import { FeatureComparison } from '../components/premium/FeatureComparison'
+import { PremiumShowcase } from '../components/premium/PremiumShowcase'
 import { PremiumFaq } from '../components/premium/PremiumFaq'
 import { PremiumActive } from '../components/premium/PremiumActive'
 import { ActivationCode } from '../components/premium/ActivationCode'
@@ -173,6 +174,7 @@ export function Premium() {
           </motion.div>
         </div>
 
+        <PremiumShowcase />
         <FeatureComparison />
         <PremiumFaq />
 

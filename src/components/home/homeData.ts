@@ -1,10 +1,12 @@
-import { Sparkles, Calendar, CalendarRange, BookOpen, Type, Crown, Compass, Star, Moon, HelpCircle, Heart, TrendingUp, Zap } from 'lucide-react'
+import { Sparkles, TrendingUp, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
+import type { FeatureDiagramKind } from './FeatureDiagram'
 
 type IconType = ComponentType<{ className?: string }>
 
 export interface Feature {
-  icon: IconType
+  /** Schema kortelėje: kiek runų ir kaip jos išdėstomos */
+  diagram: FeatureDiagramKind
   title: string
   description: string
   path: string
@@ -15,7 +17,7 @@ export interface Feature {
 
 export const features: Feature[] = [
   {
-    icon: Calendar,
+    diagram: 'daily',
     title: 'Kasdienė Runa',
     description: 'Traukite vieną runą kiekvieną dieną ir gaukite įkvėpimą',
     path: '/dienos-runa',
@@ -24,7 +26,7 @@ export const features: Feature[] = [
     premium: false,
   },
   {
-    icon: HelpCircle,
+    diagram: 'yesNo',
     title: 'Taip ar Ne?',
     description: 'Greitas atsakymas į taip/ne klausimą su viena runa',
     path: '/taip-ne',
@@ -33,7 +35,7 @@ export const features: Feature[] = [
     premium: false,
   },
   {
-    icon: Sparkles,
+    diagram: 'three',
     title: 'Trijų Runų Būrimas',
     description: 'Praeitis, Dabartis, Ateitis - klasikinis runų išdėstymas',
     path: '/trys-runos',
@@ -42,7 +44,7 @@ export const features: Feature[] = [
     premium: false,
   },
   {
-    icon: Moon,
+    diagram: 'horoscope',
     title: 'Runų Horoskopas',
     description: 'Sužinokite savo gimimo runą ir gaukite asmenines prognozes',
     path: '/horoskopas',
@@ -51,7 +53,7 @@ export const features: Feature[] = [
     premium: false,
   },
   {
-    icon: BookOpen,
+    diagram: 'journal',
     title: 'Runų Dienoraštis',
     description: 'Asmeninis mistinis dienoraštis su dienos runa ir nuotaikų sekimu',
     path: '/dienorastis',
@@ -60,7 +62,7 @@ export const features: Feature[] = [
     premium: false,
   },
   {
-    icon: CalendarRange,
+    diagram: 'year',
     title: '12 Runų Metams',
     description: 'Po vieną runą kiekvienam metų mėnesiui – sausio runa nemokamai',
     path: '/metu-runos',
@@ -69,7 +71,7 @@ export const features: Feature[] = [
     premium: true,
   },
   {
-    icon: Crown,
+    diagram: 'fiveCross',
     title: '5 Runų Kryžius',
     description: 'Situacijos analizė su praktiniais veiksmais',
     path: '/penkiu-runu-kryzius',
@@ -78,7 +80,7 @@ export const features: Feature[] = [
     premium: true,
   },
   {
-    icon: Compass,
+    diagram: 'sevenMap',
     title: '7 Runų Gyvenimo Žemėlapis',
     description: 'Gilus dvasinis kelias su 7 aspektais',
     path: '/septiniu-runu-zemelapis',
@@ -87,7 +89,7 @@ export const features: Feature[] = [
     premium: true,
   },
   {
-    icon: Heart,
+    diagram: 'love',
     title: 'Meilės Būrimas',
     description: '5 runų santykių būrimas apie meilę ir partnerystę',
     path: '/meiles-skaitymas',
@@ -96,7 +98,7 @@ export const features: Feature[] = [
     premium: true,
   },
   {
-    icon: Star,
+    diagram: 'celticCross',
     title: 'Keltų Kryžius',
     description: '10 runų pilnas būrimas - gilus situacijos tyrimas',
     path: '/celtic-kryzius',
@@ -105,7 +107,7 @@ export const features: Feature[] = [
     premium: true,
   },
   {
-    icon: BookOpen,
+    diagram: 'library',
     title: 'Runų Biblioteka',
     description: 'Išmokite visas 24 Elder Futhark runas',
     path: '/biblioteka',
@@ -114,7 +116,7 @@ export const features: Feature[] = [
     premium: false,
   },
   {
-    icon: Type,
+    diagram: 'converter',
     title: 'Runų Konverteris',
     description: 'Paverskite savo vardą ar žodžius runomis',
     path: '/konverteris',

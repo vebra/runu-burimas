@@ -13,7 +13,7 @@ import { join, dirname } from 'path'
 const DIST = join(import.meta.dirname, '..', 'dist')
 const BASE_URL = 'https://www.runes.lt'
 const SITE_NAME = 'Runų Būrimas'
-const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`
 
 // Year the "12 runes for the year" page is about: from November on it is next year
 // (same rule as readingYear() in src/config/seasonal.ts).
@@ -32,6 +32,8 @@ const routes = [
     path: '/trys-runos',
     title: 'Trijų Runų Būrimas',
     description: 'Trijų runų būrimas — praeitis, dabartis ir ateitis. Gaukite gilesnį supratimą apie savo gyvenimo kelią per Elder Futhark runas.',
+    image: `${BASE_URL}/og-trys-runos.jpg`,
+    imageAlt: 'Trijų runų būrimas – trys runų akmenys eilėje žvakės šviesoje',
   },
   {
     path: '/penkiu-runu-kryzius',
@@ -47,16 +49,22 @@ const routes = [
     path: '/celtic-kryzius',
     title: 'Keltų Kryžius',
     description: 'Keltų kryžiaus runų būrimas — 10 runų išdėstymas detaliam gyvenimo situacijos tyrimui. Seniausias ir išsamiausias būrimo metodas.',
+    image: `${BASE_URL}/og-keltu-kryzius.jpg`,
+    imageAlt: 'Keltų kryžius – dešimt runų akmenų, išdėliotų kryžiumi ir stulpeliu',
   },
   {
     path: '/meiles-skaitymas',
     title: 'Meilės Būrimas',
     description: 'Meilės runų būrimas — sužinokite apie savo santykius per Elder Futhark runas. Jūsų jausmai, partnerio jausmai ir santykių ateitis.',
+    image: `${BASE_URL}/og-meiles-burimas.jpg`,
+    imageAlt: 'Meilės būrimas – du runų akmenys, apjuosti raudonu siūlu, ir rožių žiedlapiai',
   },
   {
     path: '/taip-ne',
     title: 'Taip arba Ne Būrimas',
     description: 'Užduokite klausimą ir gaukite atsakymą per Elder Futhark runas. Paprastas ir greitas būrimo metodas.',
+    image: `${BASE_URL}/og-taip-ne.jpg`,
+    imageAlt: 'Taip arba Ne būrimas – vienas runų akmuo su švytinčia runa',
   },
   {
     path: '/biblioteka',
@@ -97,6 +105,8 @@ const routes = [
     path: '/metu-runos',
     title: `12 Runų ${READING_YEAR} Metams`,
     description: `12 runų metams — po vieną Elder Futhark runą kiekvienam ${READING_YEAR} metų mėnesiui. Sausio runa nemokamai, visų metų prognozė ir metų lapas su Premium.`,
+    image: `${BASE_URL}/og-metu-runos.jpg`,
+    imageAlt: '12 runų metams – dvylika runų akmenų ratu aplink žvakę',
   },
   {
     path: '/kuciu-burimas',

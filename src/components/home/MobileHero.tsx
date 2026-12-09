@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Sparkles, ArrowRight, BookOpen, ChevronDown } from 'lucide-react'
+import heroStones from '../../assets/hero-runos-telefonui-824.webp'
 
-// Statinės dekoratyvios runos fone
+// Statinės dekoratyvios runos fone (tik viršuje – apačioje guli akmenų nuotrauka)
 const DECOR_RUNES = [
   { rune: 'ᚠ', size: 'text-4xl', pos: { top: '8%', left: '6%' }, color: 'rgba(245,158,11,0.15)' },
   { rune: 'ᛟ', size: 'text-3xl', pos: { top: '14%', right: '8%' }, color: 'rgba(167,139,250,0.15)' },
@@ -9,16 +10,12 @@ const DECOR_RUNES = [
   { rune: 'ᚦ', size: 'text-3xl', pos: { top: '30%', right: '15%' }, color: 'rgba(196,181,253,0.10)' },
   { rune: 'ᚨ', size: 'text-2xl', pos: { top: '38%', left: '4%' }, color: 'rgba(168,85,247,0.12)' },
   { rune: 'ᚱ', size: 'text-3xl', pos: { top: '46%', right: '5%' }, color: 'rgba(251,191,36,0.10)' },
-  { rune: 'ᚷ', size: 'text-4xl', pos: { top: '62%', right: '12%' }, color: 'rgba(245,158,11,0.10)' },
-  { rune: 'ᚹ', size: 'text-2xl', pos: { top: '70%', left: '14%' }, color: 'rgba(196,181,253,0.12)' },
-  { rune: 'ᛗ', size: 'text-3xl', pos: { top: '80%', right: '6%' }, color: 'rgba(168,85,247,0.10)' },
-  { rune: 'ᛊ', size: 'text-2xl', pos: { top: '86%', left: '7%' }, color: 'rgba(252,211,77,0.12)' },
 ]
 
 /** Pradžios „hero" telefonams — tik CSS animacijos, be Framer Motion (nemirga, greitai užsikrauna) */
 export function MobileHero() {
   return (
-    <section className="relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden">
+    <section className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
       {/* Statinis gradientinis fonas */}
       <div
         className="absolute inset-0"
@@ -42,18 +39,8 @@ export function MobileHero() {
         ))}
       </div>
 
-      <div className="relative z-10 flex w-full flex-col items-center px-5 py-12 text-center">
-        {/* Krištolinis rutulys su švytėjimu */}
-        <div className="mobile-hero-fade relative">
-          <div
-            className="absolute -inset-1/4 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(147, 51, 234, 0.25) 0%, transparent 70%)' }}
-            aria-hidden="true"
-          />
-          <span className="relative z-10 block text-7xl" aria-hidden="true">🔮</span>
-        </div>
-
-        <h1 className="display-xl mobile-hero-fade-d1 mt-8 tracking-tight text-white">
+      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center px-5 pb-4 pt-12 text-center">
+        <h1 className="display-xl mobile-hero-fade tracking-tight text-white">
           <span className="text-gradient-mystic inline-block">Runų Būrimas</span>
         </h1>
 
@@ -82,11 +69,26 @@ export function MobileHero() {
           </Link>
         </div>
 
-        <a href="#apie-runas" className="mt-10 flex flex-col items-center gap-1 text-sm text-gray-400">
+        <a href="#apie-runas" className="mt-8 flex flex-col items-center gap-1 text-sm text-gray-400">
           <span>Žemyn</span>
           <ChevronDown className="h-6 w-6 text-amber-400" aria-hidden="true" />
         </a>
       </div>
+
+      {/* Runų akmenys ant lino – nuotraukos viršus ištirpsta fone */}
+      <img
+        src={heroStones}
+        width={824}
+        height={376}
+        alt=""
+        decoding="async"
+        fetchPriority="high"
+        className="relative w-full"
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0%, black 38%, black 86%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 38%, black 86%, transparent 100%)',
+        }}
+      />
     </section>
   )
 }

@@ -6,6 +6,7 @@ import wheelWide1024 from '../../assets/elder-futhark-ratas-1024.webp'
 import wheelWide1536 from '../../assets/elder-futhark-ratas-1536.webp'
 import wheelSquare640 from '../../assets/elder-futhark-ratas-kvadratas-640.webp'
 import wheelSquare1024 from '../../assets/elder-futhark-ratas-kvadratas-1024.webp'
+import { RuneStone } from '../common/RuneStone'
 
 /** Elder Futhark runų pristatymo kortelė */
 export function ElderFutharkSection() {
@@ -88,7 +89,11 @@ export function CtaSection() {
         <span className="pointer-events-none absolute -bottom-4 -right-2 text-8xl text-amber-400/10" aria-hidden="true">ᛟ</span>
 
         <div className="relative z-10 flex flex-col items-center">
-          <span className="text-5xl sm:text-6xl" aria-hidden="true">✨</span>
+          <div className="flex items-end justify-center gap-3 sm:gap-4" aria-hidden="true">
+            <RuneStone symbol="ᚠ" position={1} width={64} className="w-12 -rotate-6 sm:w-14" />
+            <RuneStone symbol="ᚨ" position={4} glow width={80} className="w-16 sm:w-20" />
+            <RuneStone symbol="ᛟ" position={24} width={64} className="w-12 rotate-6 sm:w-14" />
+          </div>
 
           <h2 className="display-lg mt-5 text-white">Pasiruošęs sužinoti savo likimą?</h2>
 

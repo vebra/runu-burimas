@@ -47,7 +47,7 @@ export function FiveRuneCross() {
   })
 
   if (premiumLoading) {
-    return <SpreadPremiumLoading emoji="✨" colorClass="text-amber-400" />
+    return <SpreadPremiumLoading />
   }
 
   // Šis būrimas – tik Premium nariams (ir neprisijungusiems rodomas tas pats langas)

@@ -10,6 +10,7 @@ import { Button } from '../components/common/Button'
 import { Input } from '../components/common/Input'
 import { useToast } from '../hooks/useToast'
 import { trackLogin, trackSignUp } from '../lib/analytics'
+import { RuneStone } from '../components/common/RuneStone'
 
 export function Auth() {
   useSEO({
@@ -63,7 +64,7 @@ export function Auth() {
           className="text-center"
           style={{ marginBottom: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}
         >
-          <span className="text-6xl block">🔮</span>
+          <RuneStone symbol="ᚱ" position={5} glow width={80} className="w-20" />
           <h1 className="text-3xl font-cinzel font-bold text-white">
             Runų Būrimas
           </h1>

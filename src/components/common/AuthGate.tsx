@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { Lock } from 'lucide-react'
+import { IconBadge } from './IconBadge'
 
 interface AuthGateProps {
   message?: string
@@ -8,7 +10,7 @@ export function AuthGate({ message = 'Norėdami atlikti būrimą, turite prisiju
   return (
     <div className="min-h-[calc(100svh-4rem)] py-12 px-4 w-full flex justify-center items-center">
       <div className="text-center w-full max-w-md flex flex-col items-center gap-6">
-        <span className="text-6xl block" aria-hidden="true">🔐</span>
+        <IconBadge icon={Lock} />
         <h2 className="text-2xl font-cinzel font-bold text-white">
           Prisijunkite
         </h2>

@@ -1,4 +1,5 @@
 import type { DrawnRune, PositionLabel } from '../../hooks/useSpread'
+import { RuneStone } from '../common/RuneStone'
 
 interface InterpretationCardProps {
   drawn: DrawnRune
@@ -23,14 +24,7 @@ export function SpreadInterpretationCard({
       style={{ padding: 'clamp(1rem, 3vw, 1.5rem)', boxShadow: `0 0 25px ${glowColor}` }}
     >
       <div className="flex items-start gap-3 sm:gap-4">
-        <span
-          className="text-3xl sm:text-4xl text-amber-400"
-          style={{
-            transform: drawn.orientation === 'reversed' ? 'rotate(180deg)' : 'none',
-          }}
-        >
-          {drawn.rune.symbol}
-        </span>
+        <RuneStone symbol={drawn.rune.symbol} position={drawn.rune.position} reversed={drawn.orientation === 'reversed'} width={56} className="w-11 sm:w-14" />
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2" style={{ marginBottom: '0.5rem' }}>
             <span className={`${accentColor} text-xs sm:text-sm font-semibold`}>

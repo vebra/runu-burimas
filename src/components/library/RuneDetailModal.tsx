@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { Rune } from '../../types/database'
+import { RuneStone } from '../common/RuneStone'
+import { RuneShareCard } from '../common/RuneShareCard'
 
 interface RuneDetailModalProps {
   rune: Rune
@@ -35,9 +37,7 @@ export function RuneDetailModal({ rune, canFavorite, isFavorite, onToggleFavorit
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-800" style={{ padding: '2rem' }}>
           <div className="flex items-center gap-4">
-            <span className="text-5xl text-amber-400 animate-glow">
-              {rune.symbol}
-            </span>
+            <RuneStone symbol={rune.symbol} position={rune.position} width={72} className="w-16 sm:w-18" />
             <h2 className="text-2xl font-cinzel font-bold text-white">
               {rune.name}
             </h2>
@@ -104,6 +104,8 @@ export function RuneDetailModal({ rune, canFavorite, isFavorite, onToggleFavorit
               </div>
             )}
           </div>
+
+          <RuneShareCard rune={rune} source="library" compact />
 
           {/* Mėgstamų mygtukas */}
           {canFavorite && (

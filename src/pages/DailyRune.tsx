@@ -15,6 +15,8 @@ import { loadDailyData, saveDailyData } from '../utils/freeQuota'
 import { RuneCard } from '../components/common/RuneCard'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { useSEO } from '../hooks/useSEO'
+import { RuneStone } from '../components/common/RuneStone'
+import { RuneShareCard } from '../components/common/RuneShareCard'
 
 const ANON_KEY = 'daily_rune'
 
@@ -212,15 +214,8 @@ export function DailyRune() {
               >
                 {/* Runos interpretacija */}
                 <div className="bg-gray-800/50 border-2 border-amber-600/30 rounded-xl shadow-lg" style={{ padding: '2rem', boxShadow: '0 0 30px rgba(217, 119, 6, 0.2)' }}>
-                  <div className="flex items-start gap-6">
-                    <span
-                      className="text-5xl text-amber-400 drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
-                      style={{
-                        transform: displayedOrientation === 'reversed' ? 'rotate(180deg)' : 'none',
-                      }}
-                    >
-                      {displayedRune.symbol}
-                    </span>
+                  <div className="flex items-start gap-4 sm:gap-6">
+                    <RuneStone symbol={displayedRune.symbol} position={displayedRune.position} reversed={displayedOrientation === 'reversed'} width={64} className="w-14 sm:w-16" />
                     <div className="flex-1">
                       <div className="flex items-center gap-3" style={{ marginBottom: '1rem' }}>
                         <span className="text-white font-cinzel font-semibold text-lg">
@@ -285,6 +280,8 @@ export function DailyRune() {
                     </Link>
                   </div>
                 )}
+
+                <RuneShareCard rune={displayedRune} source="daily" />
 
                 <InstagramFollow emoji="✨" placement="daily_rune">
                   Kasdienę runą ir būrimus rasi ir Instagram

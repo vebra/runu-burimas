@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Rune } from '../../types/database'
+import { RuneStone } from '../common/RuneStone'
 
 interface RuneGridCardProps {
   rune: Rune
@@ -9,7 +10,7 @@ interface RuneGridCardProps {
   onSelect: () => void
 }
 
-/** Viena runų tinklelio kortelė – paslėpta („?") arba atskleista su simboliu ir pavadinimu */
+/** Viena runų tinklelio kortelė – neatverstas akmuo arba akmuo su runa ir pavadinimu */
 export function RuneGridCard({ rune, index, isRevealed, onReveal, onSelect }: RuneGridCardProps) {
   return (
     <motion.div
@@ -30,7 +31,7 @@ export function RuneGridCard({ rune, index, isRevealed, onReveal, onSelect }: Ru
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <span className="text-4xl sm:text-5xl text-amber-500/50">?</span>
+            <RuneStone position={rune.position} width={80} className="w-16 sm:w-20" />
           </motion.button>
         ) : (
           <motion.button
@@ -42,10 +43,8 @@ export function RuneGridCard({ rune, index, isRevealed, onReveal, onSelect }: Ru
             style={{ boxShadow: '0 0 25px rgba(217, 119, 6, 0.2)' }}
             whileHover={{ scale: 1.05 }}
           >
-            <span className="text-4xl sm:text-5xl text-amber-400 animate-glow">
-              {rune.symbol}
-            </span>
-            <span className="text-white font-cinzel text-sm sm:text-base mt-2">
+            <RuneStone symbol={rune.symbol} position={rune.position} width={80} className="w-16 sm:w-20" />
+            <span className="text-white font-cinzel text-sm sm:text-base mt-1.5">
               {rune.name}
             </span>
           </motion.button>

@@ -1,5 +1,6 @@
 import type { Rune } from '../../types/database'
 import { getPositionLabel, getRuneById, type DivinationRecord } from './historyData'
+import { RuneStone } from '../common/RuneStone'
 
 /** Būrimo įrašo runų tinklelis su pozicijomis ir orientacija */
 export function DivinationDetails({ data, allRunes }: { data: DivinationRecord; allRunes: Rune[] }) {
@@ -20,9 +21,7 @@ export function DivinationDetails({ data, allRunes }: { data: DivinationRecord; 
             }`}
           >
             <div className="text-xs text-gray-500 mb-1 capitalize">{getPositionLabel(data.divination_type, r.position)}</div>
-            <div className={`text-3xl mb-1 ${isReversed ? 'rotate-180 inline-block' : ''}`}>
-              {rune.symbol}
-            </div>
+            <RuneStone symbol={rune.symbol} position={rune.position} reversed={isReversed} width={48} className="mb-1 w-12" />
             <div className="text-white text-sm font-medium">{rune.name}</div>
             <div className={`text-xs mt-1 ${isReversed ? 'text-red-400' : 'text-purple-400'}`}>
               {isReversed ? 'Apversta' : 'Tiesi'}

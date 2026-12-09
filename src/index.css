@@ -225,6 +225,53 @@
     line-height: 1;
   }
 
+  /* ===== RUNŲ AKMUO =====
+     Runa ant akmens nuotraukos (žr. RuneStone.tsx). Dydis skaičiuojamas nuo akmens pločio (cqw),
+     todėl ta pati klasė tinka ir 32px, ir 200px akmeniui. */
+  .rune-stone {
+    container-type: inline-size;
+  }
+
+  .rune-stone-glyph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-runic);
+    font-size: 2.5rem; /* naršyklėms be cqw */
+    font-size: 56cqw;
+    line-height: 1;
+    color: #fcd34d;
+    /* Tamsus šešėlis viršuje – įraižos gylis, šilti sluoksniai – švytėjimas iš vidaus */
+    text-shadow:
+      0 -0.03em 0.02em rgba(0, 0, 0, 0.75),
+      0 0 0.08em rgba(255, 247, 214, 0.9),
+      0 0 0.28em rgba(251, 191, 36, 0.85),
+      0 0 0.7em rgba(217, 119, 6, 0.55);
+    transition: text-shadow 0.3s ease;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .rune-stone-glyph--glow {
+    text-shadow:
+      0 -0.03em 0.02em rgba(0, 0, 0, 0.75),
+      0 0 0.1em rgba(255, 247, 214, 1),
+      0 0 0.4em rgba(251, 191, 36, 1),
+      0 0 1em rgba(217, 119, 6, 0.8);
+  }
+
+  .rune-stone-glyph--reversed {
+    transform: rotate(180deg);
+    color: #fca5a5;
+    text-shadow:
+      0 0.03em 0.02em rgba(0, 0, 0, 0.75),
+      0 0 0.08em rgba(254, 226, 226, 0.9),
+      0 0 0.28em rgba(248, 113, 113, 0.85),
+      0 0 0.7em rgba(220, 38, 38, 0.55);
+  }
+
   .number-display {
     font-family: var(--font-cinzel);
     font-weight: 700;

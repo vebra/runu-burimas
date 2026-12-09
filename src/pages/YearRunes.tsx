@@ -6,6 +6,7 @@ import { useYearRunes } from '../hooks/useYearRunes'
 import { readingYear, seasonalNow } from '../config/seasonal'
 import { FREE_LIMITS } from '../config/access'
 import { Button } from '../components/common/Button'
+import { ReadingBanner } from '../components/common/ReadingBanner'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
 import { AISection } from '../components/common/AISection'
@@ -28,6 +29,8 @@ export function YearRunes() {
     title,
     description: `12 runų metams — po vieną Elder Futhark runą kiekvienam ${year} metų mėnesiui. Sausio runa nemokamai, visų metų prognozė ir metų lapas su Premium.`,
     keywords: `metų būrimas, ${year} metų prognozė, runos metams, 12 runų, metų runa, būrimas naujiems metams, mėnesio runa, Elder Futhark`,
+    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    image: 'https://www.runes.lt/og-metu-runos.jpg',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -58,6 +61,7 @@ export function YearRunes() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-10 mt-6 flex flex-col items-center gap-4 text-center sm:mb-12"
         >
+          {showStart && <ReadingBanner name="metu-runos" className="mb-2" />}
           <span className="overline">Metų būrimas</span>
           <h1 className="text-4xl md:text-5xl font-cinzel font-bold text-white">{title}</h1>
           <p className="text-gray-400 text-lg">Po vieną runą kiekvienam mėnesiui – nuo sausio iki gruodžio</p>

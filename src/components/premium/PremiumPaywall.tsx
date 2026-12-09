@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Crown, Sparkles, Lock, UserPlus } from 'lucide-react'
+import { Check, Crown, Sparkles, Lock, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { trackPaywallView } from '../../lib/analytics'
 import { PREMIUM_BENEFITS } from '../../config/access'
+import { ReadingBanner, type ReadingBannerName } from '../common/ReadingBanner'
 import { PriceFrom } from './PriceFrom'
 
 interface PremiumPaywallProps {
@@ -16,6 +17,8 @@ interface PremiumPaywallProps {
   secondary?: { to: string; label: string }
   /** Kompaktiškas variantas puslapio viduje (be viso ekrano aukščio) */
   inline?: boolean
+  /** Būrimo nuotrauka vietoje karūnos ženklo – parodo, kas laukia už užrakto */
+  banner?: ReadingBannerName
 }
 
 export function PremiumPaywall({
@@ -25,6 +28,7 @@ export function PremiumPaywall({
   reason = 'premium_only',
   secondary,
   inline = false,
+  banner,
 }: PremiumPaywallProps) {
   useEffect(() => {
     trackPaywallView(title, reason)
@@ -37,14 +41,23 @@ export function PremiumPaywall({
         animate={{ opacity: 1, scale: 1 }}
         className="text-center w-full max-w-xl flex flex-col items-center gap-5 sm:gap-7"
       >
-        <div className="relative">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 bg-linear-to-br from-amber-500/20 to-purple-500/20 rounded-full flex items-center justify-center border-2 border-amber-500/40">
-            <Crown className="w-10 h-10 sm:w-12 sm:h-12 text-amber-400" aria-hidden="true" />
+        {banner ? (
+          <div className="relative w-full">
+            <ReadingBanner name={banner} />
+            <span className="absolute left-1/2 top-full flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-500/60 bg-gray-950 shadow-lg shadow-amber-900/40">
+              <Lock className="h-5 w-5 text-amber-400" aria-hidden="true" />
+            </span>
           </div>
-          <Lock className="absolute -top-1 -right-1 w-6 h-6 sm:w-7 sm:h-7 text-purple-400" aria-hidden="true" />
-        </div>
+        ) : (
+          <div className="relative">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-linear-to-br from-amber-500/20 to-purple-500/20 rounded-full flex items-center justify-center border-2 border-amber-500/40">
+              <Crown className="w-10 h-10 sm:w-12 sm:h-12 text-amber-400" aria-hidden="true" />
+            </div>
+            <Lock className="absolute -top-1 -right-1 w-6 h-6 sm:w-7 sm:h-7 text-purple-400" aria-hidden="true" />
+          </div>
+        )}
 
-        <h2 className="font-cinzel font-bold text-white" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.5rem)' }}>
+        <h2 className={`font-cinzel font-bold text-white ${banner ? 'mt-3' : ''}`} style={{ fontSize: 'clamp(1.5rem, 5vw, 2.5rem)' }}>
           {title}
         </h2>
 
@@ -63,7 +76,7 @@ export function PremiumPaywall({
           <ul className="text-gray-200 text-left space-y-2.5 sm:space-y-3 text-sm sm:text-base">
             {features.map((feature) => (
               <li key={feature} className="flex items-start gap-2.5">
-                <span className="text-amber-400 shrink-0" aria-hidden="true">✨</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-400 sm:h-5 sm:w-5" aria-hidden="true" />
                 {feature}
               </li>
             ))}

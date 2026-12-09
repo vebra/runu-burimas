@@ -3,6 +3,7 @@ import { Sparkles, RotateCcw, BookOpen, Save, Loader2 } from 'lucide-react'
 import { Button } from '../common/Button'
 import { AISection } from '../common/AISection'
 import { THREE_RUNE_LABELS, interpretationOf, type ThreeRuneDraw } from '../../utils/threeRune'
+import { RuneStone } from '../common/RuneStone'
 
 interface ThreeRuneResultProps {
   drawnRunes: ThreeRuneDraw[]
@@ -41,12 +42,7 @@ export function ThreeRuneResult({
           style={{ padding: '1.5rem', boxShadow: '0 0 25px rgba(147, 51, 234, 0.2)' }}
         >
           <div className="flex items-start gap-4">
-            <span
-              className="text-4xl text-amber-400"
-              style={{ transform: drawn.orientation === 'reversed' ? 'rotate(180deg)' : 'none' }}
-            >
-              {drawn.rune.symbol}
-            </span>
+            <RuneStone symbol={drawn.rune.symbol} position={drawn.rune.position} reversed={drawn.orientation === 'reversed'} width={56} className="w-12 sm:w-14" />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: '0.75rem' }}>
                 <span className="text-purple-400 text-sm font-medium">{THREE_RUNE_LABELS[drawn.position].label}</span>

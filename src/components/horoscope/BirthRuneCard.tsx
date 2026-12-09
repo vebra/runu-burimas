@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Sun } from 'lucide-react'
 import { getPersonalityDescription } from '../../utils/horoscope'
 import type { Rune } from '../../types/database'
+import { RuneStone } from '../common/RuneStone'
 
 /** Gimimo runos kortelė – nemokama horoskopo dalis */
 export function BirthRuneCard({ rune }: { rune: Rune }) {
@@ -22,14 +23,13 @@ export function BirthRuneCard({ rune }: { rune: Rune }) {
           <span className="text-amber-300 font-semibold text-sm uppercase tracking-wider">Jūsų Gimimo Runa</span>
           <Sun className="w-5 h-5 text-amber-400" />
         </div>
-        <motion.span
-          className="text-8xl md:text-9xl block text-amber-400"
-          style={{ textShadow: '0 0 30px rgba(212, 175, 55, 0.5)', lineHeight: 1.2 }}
-          animate={{ scale: [1, 1.05, 1] }}
+        <motion.div
+          className="mx-auto mt-3 w-32 md:w-40"
+          animate={{ scale: [1, 1.04, 1] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         >
-          {rune.symbol}
-        </motion.span>
+          <RuneStone symbol={rune.symbol} position={rune.position} glow width={160} className="w-full" />
+        </motion.div>
         <h2 className="text-3xl md:text-4xl font-cinzel font-bold text-white mt-4">
           {rune.name}
         </h2>

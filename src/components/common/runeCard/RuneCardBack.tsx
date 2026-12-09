@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { RuneStone } from '../RuneStone'
 import type { RuneCardSizeClasses } from './runeCardConfig'
 
 interface RuneCardBackProps {
@@ -6,7 +7,7 @@ interface RuneCardBackProps {
   isHovered: boolean
 }
 
-/** Neatskleistos runos kortelės nugarėlė su klaustuku ir mistiniu raštu. */
+/** Neatskleistos runos kortelės nugarėlė: tuščias (dar neatverstas) akmuo ir mistinis raštas. */
 export function RuneCardBack({ sizeClasses, isHovered }: RuneCardBackProps) {
   return (
     <motion.div
@@ -55,21 +56,14 @@ export function RuneCardBack({ sizeClasses, isHovered }: RuneCardBackProps) {
         }}
       />
 
-      {/* Question mark */}
-      <motion.span
-        className="text-5xl text-purple-500/60 font-bold relative z-10"
-        animate={{
-          scale: [1, 1.1, 1],
-          opacity: [0.6, 0.8, 0.6],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+      {/* Dar neatverstas akmuo */}
+      <motion.div
+        className={`${sizeClasses.stone} relative z-10`}
+        animate={{ scale: [1, 1.05, 1], opacity: [0.75, 0.95, 0.75] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
       >
-        ?
-      </motion.span>
+        <RuneStone width={sizeClasses.stoneWidth} className="w-full" />
+      </motion.div>
 
       {/* Corner runes decoration */}
       <span className="absolute top-2 left-2 text-xs text-purple-500/30" aria-hidden="true">ᚠ</span>

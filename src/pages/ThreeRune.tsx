@@ -11,6 +11,7 @@ import { useSEO } from '../hooks/useSEO'
 import { trackThreeRune } from '../lib/analytics'
 import type { RuneSpread } from '../types/database'
 import { Button } from '../components/common/Button'
+import { ReadingBanner } from '../components/common/ReadingBanner'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
 import { Textarea } from '../components/common/Input'
 import { RuneCard } from '../components/common/RuneCard'
@@ -27,6 +28,8 @@ export function ThreeRune() {
     title: 'Trijų Runų Būrimas',
     description: 'Trijų runų būrimas — praeitis, dabartis ir ateitis. Gaukite įžvalgas apie savo gyvenimą per Elder Futhark runų išmintį.',
     keywords: 'trijų runų būrimas, 3 runos, praeitis dabartis ateitis, runų būrimas internetu, Elder Futhark būrimas',
+    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    image: 'https://www.runes.lt/og-trys-runos.jpg',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -148,6 +151,7 @@ export function ThreeRune() {
           className="text-center"
           style={{ marginBottom: '3rem', marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}
         >
+          {showStart && <ReadingBanner name="trys-runos" />}
           <h1 className="text-4xl md:text-5xl font-cinzel font-bold text-white">
             Trijų Runų Išdėstymas
           </h1>

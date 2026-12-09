@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import type { Rune } from '../../../types/database'
+import { RuneStone } from '../RuneStone'
 import type { RuneCardSizeClasses, RuneOrientation, RuneSparkle } from './runeCardConfig'
 
 interface RuneCardFrontProps {
@@ -11,7 +12,7 @@ interface RuneCardFrontProps {
   showName: boolean
 }
 
-/** Atskleistos runos kortelės priekis: simbolis, pavadinimas, kibirkštys ir kampų dekoracijos. */
+/** Atskleistos runos kortelės priekis: runų akmuo, pavadinimas, kibirkštys ir kampų dekoracijos. */
 export function RuneCardFront({ rune, orientation, sizeClasses, sparkles, isHovered, showName }: RuneCardFrontProps) {
   return (
     <motion.div
@@ -99,40 +100,31 @@ export function RuneCardFront({ rune, orientation, sizeClasses, sparkles, isHove
         }}
       />
 
-      {/* Rune symbol with dramatic entrance */}
-      <motion.span
-        className={`${sizeClasses.symbol} relative z-10`}
-        style={{
-          color: orientation === 'reversed' ? '#f87171' : '#fbbf24',
-          transform: orientation === 'reversed' ? 'rotate(180deg)' : 'none',
-        }}
+      {/* Runos akmuo – išnyra iš rūko */}
+      <motion.div
+        className={`${sizeClasses.stone} relative z-10`}
         initial={{ scale: 0, opacity: 0, filter: 'blur(10px)' }}
-        animate={{
-          scale: 1,
-          opacity: 1,
-          filter: 'blur(0px)',
-          textShadow: isHovered
-            ? (orientation === 'reversed'
-              ? '0 0 30px rgba(239, 68, 68, 0.9), 0 0 60px rgba(239, 68, 68, 0.5)'
-              : '0 0 30px rgba(251, 191, 36, 0.9), 0 0 60px rgba(251, 191, 36, 0.5)')
-            : (orientation === 'reversed'
-              ? '0 0 20px rgba(239, 68, 68, 0.6), 0 0 40px rgba(239, 68, 68, 0.3)'
-              : '0 0 20px rgba(251, 191, 36, 0.6), 0 0 40px rgba(251, 191, 36, 0.3)'),
-        }}
+        animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
         transition={{
           scale: { duration: 0.5, ease: 'backOut' },
           opacity: { duration: 0.3 },
           filter: { duration: 0.4 },
-          textShadow: { duration: 0.3 },
         }}
       >
-        {rune.symbol}
-      </motion.span>
+        <RuneStone
+          symbol={rune.symbol}
+          position={rune.position}
+          reversed={orientation === 'reversed'}
+          glow={isHovered}
+          width={sizeClasses.stoneWidth}
+          className="w-full"
+        />
+      </motion.div>
 
       {/* Rune name with slide up animation */}
       {showName && (
         <motion.span
-          className={`${sizeClasses.name} font-cinzel text-white mt-2 relative z-10`}
+          className={`${sizeClasses.name} font-cinzel text-white mt-1 relative z-10`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.3 }}

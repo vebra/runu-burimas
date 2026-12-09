@@ -41,7 +41,7 @@ export function SevenRuneMap() {
   })
 
   if (premiumLoading) {
-    return <SpreadPremiumLoading emoji="🗺️" colorClass="text-purple-400" />
+    return <SpreadPremiumLoading />
   }
 
   // Šis būrimas – tik Premium nariams (ir neprisijungusiems rodomas tas pats langas)

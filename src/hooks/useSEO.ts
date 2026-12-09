@@ -6,7 +6,7 @@ const SITE_NAME = 'Runų Būrimas'
 const BASE_URL = 'https://www.runes.lt'
 const DEFAULT_TITLE = `${SITE_NAME} 🔮 | Sužinok savo likimą`
 const DEFAULT_DESCRIPTION = 'Atraskite senovės išmintį per Elder Futhark runas. Kasdienės runos, būrimai, runų biblioteka ir dienoraštis. Pradėkite savo dvasinį kelią šiandien!'
-const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`
 const DEFAULT_KEYWORDS = 'runos, runų būrimas, Elder Futhark, būrimas internetu, runų reikšmės, kasdienė runa, runų horoskopas, ateities spėjimas, nemokamas būrimas, skandinavų runos, vikingų runos'
 
 export interface SEOConfig {

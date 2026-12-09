@@ -4,6 +4,8 @@ import { motion, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { FeatureCard } from './FeatureCard'
 import { features, stats } from './homeData'
+import kylver640 from '../../assets/kylverio-akmuo-640.webp'
+import kylver1024 from '../../assets/kylverio-akmuo-1024.webp'
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -66,6 +68,25 @@ export function AboutSection() {
             <p>
               Senovėje runos buvo naudojamos ne tik rašymui, bet ir <Highlight>būrimui, apsaugai ir meditacijai</Highlight>. Vikingai tikėjo, kad runas žmonėms padovanojo pats dievas <Term>Odinas</Term>, kuris 9 dienas kabėjo ant Pasaulio medžio Yggdrasil, kad gautų šią išmintį.
             </p>
+
+            {/* Tikras radinys šalia kurtų iliustracijų. Nuotrauka – viešo naudojimo (Wikimedia Commons, „Kylverstenen 2.jpg") */}
+            <figure className="pt-2">
+              <img
+                src={kylver640}
+                srcSet={`${kylver640} 640w, ${kylver1024} 1024w`}
+                sizes="(min-width: 1024px) 464px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 40px)"
+                width={1024}
+                height={576}
+                loading="lazy"
+                decoding="async"
+                alt="Kylverio akmuo: kalkakmenio plokštė, kurios viršuje viena eile iškaltos visos 24 Elder Futhark runos"
+                className="w-full rounded-xl border border-amber-500/30 shadow-xl shadow-black/40"
+              />
+              <figcaption className="mt-3 text-sm leading-relaxed text-gray-400">
+                <span className="font-medium text-amber-300">Kylverio akmuo</span> (Gotlandas, Švedija, apie 400 m.) – seniausias žinomas
+                radinys, kuriame iškalta visa Elder Futhark eilė. XX a. pradžios nuotrauka.
+              </figcaption>
+            </figure>
           </motion.div>
 
           <motion.div

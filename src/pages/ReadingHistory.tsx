@@ -13,6 +13,7 @@ import { HistoryItemCard } from '../components/history/HistoryItemCard'
 import { HistoryLockedCard } from '../components/history/HistoryLockedCard'
 import { HistoryLoginPrompt } from '../components/history/HistoryLoginPrompt'
 import type { DailyRuneRecord, DivinationRecord, HistoryItem } from '../components/history/historyData'
+import { RuneStone } from '../components/common/RuneStone'
 
 export function ReadingHistory() {
   useSEO({
@@ -185,7 +186,7 @@ export function ReadingHistory() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-16"
           >
-            <span className="text-6xl block mb-4">📜</span>
+            <RuneStone width={80} className="mx-auto mb-4 block w-20" />
             <h3 className="text-xl font-cinzel font-semibold text-white mb-2">
               Istorija tuščia
             </h3>

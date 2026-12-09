@@ -24,6 +24,8 @@ export function CelticCross() {
     title: 'Keltų Kryžius',
     description: 'Keltų kryžiaus runų būrimas — vienas išsamiausių būrimo metodų su 10 pozicijų. Premium Elder Futhark runų būrimas.',
     keywords: 'keltų kryžius, 10 runų būrimas, celtic cross, išsamus būrimas, premium runų būrimas, keltų runos, pilnas būrimas',
+    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    image: 'https://www.runes.lt/og-keltu-kryzius.jpg',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -41,13 +43,14 @@ export function CelticCross() {
   })
 
   if (premiumLoading) {
-    return <SpreadPremiumLoading emoji="🔮" colorClass="text-amber-400" />
+    return <SpreadPremiumLoading />
   }
 
   // Šis būrimas – tik Premium nariams (ir neprisijungusiems rodomas tas pats langas)
   if (!isPremium) {
     return (
       <PremiumPaywall
+        banner="keltu-kryzius"
         title="Keltų Kryžius"
         description="10 runų Keltų Kryžius yra Premium funkcija, suteikianti išsamią situacijos analizę."
         features={[
@@ -70,7 +73,7 @@ export function CelticCross() {
   return (
     <div className="px-4 pb-24 w-full flex flex-col items-center" style={{ paddingTop: 'clamp(2rem, 5vw, 3.5rem)' }}>
       <div className="w-full flex flex-col items-center" style={{ maxWidth: '1200px' }}>
-        <CelticCrossHeader />
+        <CelticCrossHeader showBanner={spread.drawnRunes.length === 0 && !spread.isDrawing} />
 
         {/* Question Form */}
         {spread.drawnRunes.length === 0 && !spread.isDrawing && (

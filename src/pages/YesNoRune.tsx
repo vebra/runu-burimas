@@ -8,6 +8,7 @@ import { trackYesNo } from '../lib/analytics'
 import { useSEO } from '../hooks/useSEO'
 import type { Rune } from '../types/database'
 import { Button } from '../components/common/Button'
+import { ReadingBanner } from '../components/common/ReadingBanner'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
 import { RuneCard } from '../components/common/RuneCard'
 import { RuneLoader } from '../components/common/RuneLoader'
@@ -31,6 +32,8 @@ export function YesNoRune() {
     title: 'Taip arba Ne Būrimas',
     description: 'Užduokite klausimą ir gaukite atsakymą Taip arba Ne per Elder Futhark runą. Paprastas ir greitas runų būrimas.',
     keywords: 'taip ar ne būrimas, greitas būrimas, atsakymas į klausimą, runų orakulas, taip ne runa, būrimas online',
+    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    image: 'https://www.runes.lt/og-taip-ne.jpg',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -93,13 +96,7 @@ export function YesNoRune() {
           className="text-center"
           style={{ marginBottom: '3rem', marginTop: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}
         >
-          <motion.span
-            className="text-6xl"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            🎱
-          </motion.span>
+          {!result && !isDrawing && <ReadingBanner name="taip-ne" className="mb-2" />}
           <h1 className="text-4xl md:text-5xl font-cinzel font-bold text-white">
             Taip ar Ne?
           </h1>

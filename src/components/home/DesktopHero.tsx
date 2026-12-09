@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { Sparkles, ArrowRight, BookOpen } from 'lucide-react'
 import { HeroBackground } from './HeroBackground'
 
-/** Pilnai animuotas pradžios „hero" kompiuteriams */
+/** Pradžios „hero" kompiuteriams: antraštė virš runų akmenų nuotraukos */
 export function DesktopHero() {
   const heroRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({
@@ -16,41 +16,19 @@ export function DesktopHero() {
   const heroY = useTransform(scrollYProgress, [0, 0.5], [0, 100])
 
   return (
-    <section ref={heroRef} className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden">
+    <section ref={heroRef} className="relative flex min-h-[max(calc(100vh-4rem),46rem)] justify-center overflow-hidden">
       <HeroBackground scrollYProgress={scrollYProgress} />
 
+      {/* Tekstas dėliojamas viršuje: nuotraukos akmenys guli apatiniame trečdalyje ir turi likti neuždengti */}
       <motion.div
-        style={{ opacity: heroOpacity, y: heroY }}
-        className="relative z-10 flex w-full flex-col items-center px-6 py-20 text-center"
+        style={{ opacity: heroOpacity, y: heroY, paddingTop: 'clamp(2.5rem, 8vh, 5.5rem)' }}
+        className="relative z-10 flex w-full flex-col items-center px-6 pb-20 text-center"
       >
-        {/* Krištolinis rutulys su švytėjimu */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
-          className="relative"
-        >
-          <motion.div
-            className="absolute -inset-1/4 rounded-full bg-purple-500/20 blur-3xl"
-            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            aria-hidden="true"
-          />
-          <motion.span
-            className="relative z-10 block text-8xl lg:text-9xl"
-            animate={{ y: [0, -15, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            aria-hidden="true"
-          >
-            🔮
-          </motion.span>
-        </motion.div>
-
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="display-xl mt-8 tracking-tight text-white"
+          className="display-xl tracking-tight text-white"
         >
           <motion.span
             className="text-gradient-mystic inline-block"
@@ -115,26 +93,26 @@ export function DesktopHero() {
             </Link>
           </motion.div>
         </motion.div>
-
-        {/* Slinkimo indikatorius */}
-        <motion.a
-          href="#apie-runas"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 1 }}
-          className="mt-14 flex flex-col items-center gap-2 text-sm text-gray-400 hover:text-gray-200 transition-colors"
-          aria-label="Slinkti žemyn"
-        >
-          <span>Žemyn</span>
-          <span className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-gray-600 p-2">
-            <motion.span
-              animate={{ y: [0, 12, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-1.5 w-1.5 rounded-full bg-amber-400"
-            />
-          </span>
-        </motion.a>
       </motion.div>
+
+      {/* Slinkimo indikatorius */}
+      <motion.a
+        href="#apie-runas"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5, duration: 1 }}
+        className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-sm text-gray-300 transition-colors hover:text-white"
+        aria-label="Slinkti žemyn"
+      >
+        <span>Žemyn</span>
+        <span className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-gray-400/70 bg-black/30 p-2">
+          <motion.span
+            animate={{ y: [0, 12, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="h-1.5 w-1.5 rounded-full bg-amber-400"
+          />
+        </span>
+      </motion.a>
     </section>
   )
 }

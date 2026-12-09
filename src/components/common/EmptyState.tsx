@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion'
 import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Heart, Search } from 'lucide-react'
 import { Button } from './Button'
+import { IconBadge } from './IconBadge'
+import { RuneStone } from './RuneStone'
 
 interface EmptyStateProps {
   icon?: ReactNode
@@ -23,7 +26,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
     >
       {icon && (
         <motion.div
-          className="text-6xl mb-6"
+          className="mb-6 flex justify-center"
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         >
@@ -60,7 +63,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
 export function EmptyDivinations() {
   return (
     <EmptyState
-      icon={<span>🔮</span>}
+      icon={<RuneStone width={80} className="w-20" />}
       title="Dar nėra būrimų"
       description="Atlikite savo pirmąjį būrimą ir jis atsiras čia."
       action={{
@@ -74,7 +77,7 @@ export function EmptyDivinations() {
 export function EmptyFavorites() {
   return (
     <EmptyState
-      icon={<span>💜</span>}
+      icon={<IconBadge icon={Heart} />}
       title="Nėra mėgstamų runų"
       description="Pridėkite runas prie mėgstamų bibliotekoje."
       action={{
@@ -88,7 +91,7 @@ export function EmptyFavorites() {
 export function EmptyDailyRunes() {
   return (
     <EmptyState
-      icon={<span>✨</span>}
+      icon={<RuneStone width={80} className="w-20" />}
       title="Dar netraukėte runos"
       description="Traukite savo pirmąją kasdienę runą ir pradėkite dieną su išmintimi."
     />
@@ -98,7 +101,7 @@ export function EmptyDailyRunes() {
 export function EmptySearchResults() {
   return (
     <EmptyState
-      icon={<span>🔍</span>}
+      icon={<IconBadge icon={Search} />}
       title="Nieko nerasta"
       description="Pabandykite ieškoti kitaip arba pakeiskite filtrus."
     />

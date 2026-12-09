@@ -4,6 +4,7 @@ import { Button } from '../common/Button'
 import { AISection } from '../common/AISection'
 import { ANSWER_CONFIG, type Answer } from '../../utils/yesNo'
 import type { Rune } from '../../types/database'
+import { RuneStone } from '../common/RuneStone'
 
 interface YesNoResultProps {
   rune: Rune
@@ -40,9 +41,7 @@ export function YesNoResult({ rune, orientation, answer, question, onReset }: Ye
       {/* Runos interpretacija */}
       <div className="bg-gray-800/50 border-2 border-amber-600/30 rounded-xl" style={{ padding: '1.5rem', boxShadow: '0 0 25px rgba(217, 119, 6, 0.2)' }}>
         <div className="flex items-start gap-4">
-          <span className="text-4xl text-amber-400" style={{ transform: isReversed ? 'rotate(180deg)' : 'none' }}>
-            {rune.symbol}
-          </span>
+          <RuneStone symbol={rune.symbol} position={rune.position} reversed={isReversed} width={56} className="w-12 sm:w-14" />
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-white font-cinzel font-semibold text-lg">{rune.name}</span>

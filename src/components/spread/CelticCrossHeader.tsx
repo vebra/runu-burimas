@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
+import { ReadingBanner } from '../common/ReadingBanner'
 
-/** Keltų Kryžiaus puslapio animuota antraštė. */
-export function CelticCrossHeader() {
+/** Keltų Kryžiaus puslapio animuota antraštė. Nuotrauka rodoma tik prieš traukiant runas. */
+export function CelticCrossHeader({ showBanner = false }: { showBanner?: boolean }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -9,14 +10,8 @@ export function CelticCrossHeader() {
       className="w-full text-center flex flex-col items-center"
       style={{ marginBottom: 'clamp(1.5rem, 4vw, 3rem)', gap: 'clamp(0.5rem, 2vw, 1rem)' }}
     >
+      {showBanner && <ReadingBanner name="keltu-kryzius" className="mb-3" />}
       <div className="flex items-center justify-center gap-4">
-        <motion.span
-          className="text-4xl"
-          animate={{ y: [0, -8, 0], rotate: [0, 5, -5, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        >
-          🔮
-        </motion.span>
         <motion.h1
           className="font-cinzel font-bold text-white tracking-wide uppercase"
           style={{ fontSize: 'clamp(1.6rem, 6vw, 3rem)' }}
@@ -31,13 +26,6 @@ export function CelticCrossHeader() {
         >
           Keltų Kryžius
         </motion.h1>
-        <motion.span
-          className="text-4xl"
-          animate={{ y: [0, -8, 0], rotate: [0, -5, 5, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-        >
-          🔮
-        </motion.span>
       </div>
       <p className="font-cormorant italic text-gray-300" style={{ fontSize: 'clamp(1rem, 3vw, 1.75rem)' }}>
         Išsamus 10 runų būrimas giliai situacijos analizei

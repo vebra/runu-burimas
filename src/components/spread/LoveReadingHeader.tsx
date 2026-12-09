@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion'
 import { Heart } from 'lucide-react'
+import { ReadingBanner } from '../common/ReadingBanner'
 
-/** Meilės Būrimo puslapio animuota antraštė. */
-export function LoveReadingHeader() {
+/** Meilės Būrimo puslapio animuota antraštė. Nuotrauka rodoma tik prieš traukiant runas. */
+export function LoveReadingHeader({ showBanner = false }: { showBanner?: boolean }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -10,6 +11,7 @@ export function LoveReadingHeader() {
       className="w-full text-center flex flex-col items-center"
       style={{ marginBottom: 'clamp(1.5rem, 4vw, 3rem)', gap: 'clamp(0.5rem, 2vw, 1rem)' }}
     >
+      {showBanner && <ReadingBanner name="meiles-burimas" className="mb-3" />}
       <div className="flex items-center justify-center gap-4">
         <motion.div
           animate={{ scale: [1, 1.2, 1] }}

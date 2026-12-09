@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useMotionValue, useSpring, useTransform, type Variants } from 'framer-motion'
 import { ArrowRight, ChevronRight, Crown } from 'lucide-react'
 import type { Feature } from './homeData'
+import { FeatureDiagram } from './FeatureDiagram'
 
 const featureItemVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
@@ -10,8 +11,8 @@ const featureItemVariants: Variants = {
 }
 
 /**
- * Funkcijos kortelė. Kompiuteryje – vertikali su 3D pasvirimu pagal pelę,
- * telefone – kompaktiška horizontali eilutė (ikona kairėje, tekstas dešinėje).
+ * Funkcijos kortelė su būrimo išdėstymo schema. Kompiuteryje – vertikali su 3D pasvirimu pagal pelę,
+ * telefone – kompaktiška horizontali eilutė (schema kairėje, tekstas dešinėje).
  */
 export const FeatureCard = memo(function FeatureCard({ feature }: { feature: Feature }) {
   const cardRef = useRef<HTMLDivElement>(null)
@@ -89,12 +90,12 @@ export const FeatureCard = memo(function FeatureCard({ feature }: { feature: Fea
               </div>
             )}
 
-            {/* Ikona */}
+            {/* Išdėstymo schema */}
             <div
-              className={`relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl flex items-center justify-center bg-linear-to-br ${feature.color} shadow-lg transition-transform duration-300 group-hover:-translate-y-1`}
+              className={`relative shrink-0 w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center bg-linear-to-br ${feature.color} shadow-lg transition-transform duration-300 group-hover:-translate-y-1`}
               style={{ boxShadow: `0 10px 30px -10px ${feature.glowColor}` }}
             >
-              <feature.icon className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-white" />
+              <FeatureDiagram kind={feature.diagram} className="w-12 h-12 sm:w-[4.5rem] sm:h-[4.5rem]" />
             </div>
 
             {/* Tekstas */}

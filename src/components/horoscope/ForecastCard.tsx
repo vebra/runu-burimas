@@ -2,6 +2,7 @@ import { Star, Lock, Crown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { LOCKED_FORECAST_TEXT } from '../../utils/horoscope'
 import type { Rune } from '../../types/database'
+import { RuneStone } from '../common/RuneStone'
 
 interface ForecastCardProps {
   icon: typeof Star
@@ -39,12 +40,7 @@ export function ForecastCard({ icon: Icon, label, sublabel, rune, forecast, isPr
       {/* Content */}
       <div style={{ padding: '1.5rem' }} className={!isPremium ? 'relative' : ''}>
         <div className="flex items-start gap-5">
-          <span
-            className={`text-5xl ${c.icon} shrink-0`}
-            style={{ textShadow: `0 0 15px ${c.bg}` }}
-          >
-            {rune.symbol}
-          </span>
+          <RuneStone symbol={rune.symbol} position={rune.position} width={64} className="w-14 sm:w-16" />
           <div className="flex-1 min-w-0">
             <h3 className="text-white font-cinzel font-semibold text-xl mb-1">{rune.name}</h3>
             <p className="text-gray-500 text-sm mb-3">{rune.meaning}</p>

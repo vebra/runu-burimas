@@ -5,6 +5,7 @@ import { generateParticles, generateSparkles, runeCardSizes } from './runeCard/r
 import { RuneRevealEffects } from './runeCard/RuneRevealEffects'
 import { RuneCardBack } from './runeCard/RuneCardBack'
 import { RuneCardFront } from './runeCard/RuneCardFront'
+import { RuneStone } from './RuneStone'
 
 interface RuneCardProps {
   rune?: Rune
@@ -179,15 +180,7 @@ export function MiniRuneCard({
         boxShadow: '0 0 15px rgba(217, 119, 6, 0.15)',
       }}
     >
-      <span
-        className="text-2xl"
-        style={{
-          color: orientation === 'reversed' ? '#f87171' : '#fbbf24',
-          transform: orientation === 'reversed' ? 'rotate(180deg)' : 'none',
-        }}
-      >
-        {rune.symbol}
-      </span>
+      <RuneStone symbol={rune.symbol} position={rune.position} reversed={orientation === 'reversed'} width={32} className="w-8" />
       <div className="flex flex-col">
         <span className="text-white text-sm font-cinzel">{rune.name}</span>
         {orientation === 'reversed' && (

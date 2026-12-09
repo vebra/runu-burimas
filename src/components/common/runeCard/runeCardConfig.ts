@@ -7,6 +7,9 @@ export interface RuneCardSizeClasses {
   height: string
   symbol: string
   name: string
+  /** Akmens pločio klasė ir didžiausias jo plotis pikseliais (nuotraukos dydžiui parinkti) */
+  stone: string
+  stoneWidth: number
 }
 
 /** Atskleidimo pliūpsnio dalelė */
@@ -55,7 +58,7 @@ export const generateSparkles = (count: number): RuneSparkle[] => {
 
 /** Kortelės dydžių klasės pagal `size` savybę */
 export const runeCardSizes: Record<'sm' | 'md' | 'lg', RuneCardSizeClasses> = {
-  sm: { width: 'w-24', height: 'h-36', symbol: 'text-4xl', name: 'text-xs' },
-  md: { width: 'w-28 md:w-36', height: 'h-44 md:h-52', symbol: 'text-5xl md:text-6xl', name: 'text-sm md:text-base' },
-  lg: { width: 'w-32 md:w-40', height: 'h-48 md:h-56', symbol: 'text-6xl md:text-7xl', name: 'text-base md:text-lg' },
+  sm: { width: 'w-24', height: 'h-36', symbol: 'text-4xl', name: 'text-xs', stone: 'w-16', stoneWidth: 64 },
+  md: { width: 'w-28 md:w-36', height: 'h-44 md:h-52', symbol: 'text-5xl md:text-6xl', name: 'text-sm md:text-base', stone: 'w-20 md:w-24', stoneWidth: 96 },
+  lg: { width: 'w-32 md:w-40', height: 'h-48 md:h-56', symbol: 'text-6xl md:text-7xl', name: 'text-base md:text-lg', stone: 'w-24 md:w-28', stoneWidth: 112 },
 }
