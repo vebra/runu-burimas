@@ -176,6 +176,14 @@ export function trackShare(contentType: string) {
   })
 }
 
+/** Paspausta nuoroda į socialinio tinklo paskyrą; `placement` – vieta svetainėje (poraštė, puslapis) */
+export function trackSocialClick(network: 'instagram' | 'facebook', placement: string) {
+  gtag('event', 'social_click', {
+    network,
+    placement,
+  })
+}
+
 export function trackNotificationToggle(enabled: boolean) {
   gtag('event', 'notification_toggle', {
     enabled,

@@ -9,6 +9,7 @@ import type { Rune } from '../types/database'
 import { Button } from '../components/common/Button'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
 import { AISection } from '../components/common/AISection'
+import { InstagramFollow } from '../components/common/InstagramFollow'
 import { DailyRuneNotes } from '../components/reading/DailyRuneNotes'
 import { loadDailyData, saveDailyData } from '../utils/freeQuota'
 import { RuneCard } from '../components/common/RuneCard'
@@ -284,6 +285,10 @@ export function DailyRune() {
                     </Link>
                   </div>
                 )}
+
+                <InstagramFollow emoji="✨" placement="daily_rune">
+                  Kasdienę runą ir būrimus rasi ir Instagram
+                </InstagramFollow>
               </motion.div>
             )}
           </motion.div>

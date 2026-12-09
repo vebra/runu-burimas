@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { OPEN_COOKIE_SETTINGS_EVENT } from '../../lib/consent'
-import { Heart, Mail } from 'lucide-react'
+import { Facebook, Heart, Instagram, Mail } from 'lucide-react'
+import { FACEBOOK_NAME, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../../config/social'
+import { trackSocialClick } from '../../lib/analytics'
 
 const footerColumns = [
   {
@@ -87,6 +89,36 @@ export function Footer() {
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 info@runes.lt
               </a>
+              <ul className="mt-3 space-y-3 text-sm">
+                <li>
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() => trackSocialClick('instagram', 'footer')}
+                    className={`inline-flex items-center gap-2 ${linkClass}`}
+                  >
+                    <Instagram className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Instagram: </span>
+                    {INSTAGRAM_HANDLE}
+                    <span className="sr-only"> (atsidaro naujame lange)</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={FACEBOOK_URL}
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() => trackSocialClick('facebook', 'footer')}
+                    className={`inline-flex items-center gap-2 ${linkClass}`}
+                  >
+                    <Facebook className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Facebook: </span>
+                    {FACEBOOK_NAME}
+                    <span className="sr-only"> (atsidaro naujame lange)</span>
+                  </a>
+                </li>
+              </ul>
               <p className="mt-4 flex items-center gap-2 text-sm text-gray-400">
                 <span>Sukurta su</span>
                 <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-label="meile" />

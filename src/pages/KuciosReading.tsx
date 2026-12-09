@@ -14,6 +14,7 @@ import { Button } from '../components/common/Button'
 import { RuneCard } from '../components/common/RuneCard'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { ReadingDisclaimer } from '../components/common/ReadingDisclaimer'
+import { InstagramFollow } from '../components/common/InstagramFollow'
 import { PremiumPaywall } from '../components/premium/PremiumPaywall'
 import { SpreadDrawingAnimation } from '../components/spread/SpreadDrawingAnimation'
 import { KuciosAbout } from '../components/kucios/KuciosAbout'
@@ -196,6 +197,15 @@ export function KuciosReading() {
         {(kucios.state === 'open' || hasDrawn) && <KuciosPicture className="mt-16" />}
 
         <KuciosAbout />
+
+        <InstagramFollow
+          emoji="🎄"
+          placement="kucios"
+          className="mt-10"
+          after={`, kad nepraleistum gruodžio ${KUCIOS_DAYS.first}–${KUCIOS_DAYS.last} d.`}
+        >
+          Apie Kūčių būrimą priminsime ir Instagram
+        </InstagramFollow>
       </div>
     </div>
   )
