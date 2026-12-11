@@ -29,8 +29,9 @@ export function YearRunes() {
     title,
     description: `12 runų metams — po vieną Elder Futhark runą kiekvienam ${year} metų mėnesiui. Sausio runa nemokamai, visų metų prognozė ir metų lapas su Premium.`,
     keywords: `metų būrimas, ${year} metų prognozė, runos metams, 12 runų, metų runa, būrimas naujiems metams, mėnesio runa, Elder Futhark`,
-    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    // Dalinimosi paveikslėlis (1200x630) – iš čia jis patenka ir į statinį HTML (scripts/prerender.mjs)
     image: 'https://www.runes.lt/og-metu-runos.jpg',
+    imageAlt: '12 runų metams – dvylika runų akmenų ratu aplink žvakę',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',

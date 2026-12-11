@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion'
+import { faqJsonLd } from '../../content/faq'
+import { useJsonLd } from '../../hooks/useSEO'
 
 const FAQ = [
   {
@@ -23,7 +25,11 @@ const FAQ = [
   },
 ]
 
+const FAQ_JSON_LD = faqJsonLd(FAQ)
+
 export function PremiumFaq() {
+  useJsonLd('seo-jsonld-faq', FAQ_JSON_LD)
+
   return (
     <motion.div
       initial={{ opacity: 0 }}

@@ -12,7 +12,7 @@ import metu1280 from '../../assets/baneriai/metu-runos-1280.webp'
 
 /**
  * Būrimų puslapių nuotraukos (2:1). Tų pačių nuotraukų 1200x630 versijos socialiniams tinklams –
- * public/og-<pavadinimas>.jpg, jos priskiriamos scripts/generate-meta.mjs ir puslapio useSEO().
+ * public/og-<pavadinimas>.jpg, jos priskiriamos puslapio useSEO().
  */
 const BANNERS = {
   'trys-runos': {

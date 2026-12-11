@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Header } from './components/layout/Header'
@@ -10,6 +10,7 @@ import { CookieConsent } from './components/common/CookieConsent'
 import { ChatWidget } from './components/common/ChatWidget'
 import { SocialFollowPopup } from './components/common/SocialFollowPopup'
 import { PageTransition } from './components/common/PageTransition'
+import { IS_PRERENDER } from './lib/prerender'
 import { useAuth, AuthProvider } from './hooks/useAuth'
 import { PremiumProvider } from './hooks/usePremium'
 
@@ -35,6 +36,9 @@ const RuneHoroscope = lazy(() => import('./pages/RuneHoroscope').then(m => ({ de
 const RuneJournal = lazy(() => import('./pages/RuneJournal').then(m => ({ default: m.RuneJournal })))
 const YearRunes = lazy(() => import('./pages/YearRunes').then(m => ({ default: m.YearRunes })))
 const KuciosReading = lazy(() => import('./pages/KuciosReading').then(m => ({ default: m.KuciosReading })))
+
+// Puslapių gidai (aprašymai ir DUK) – atskiras gabalas, kad jų tekstas nedidintų pradinio JS paketo
+const PageGuide = lazy(() => import('./components/common/PageGuide').then(m => ({ default: m.PageGuide })))
 
 // Magical loading fallback component
 function PageLoader() {
@@ -81,34 +85,47 @@ function PageLoader() {
   )
 }
 
+/** Puslapio apvalkalas: perėjimo animacija, klaidų gaudyklė ir po turiniu – puslapio gidas su DUK */
+function page(element: ReactNode) {
+  return (
+    <PageTransition>
+      <ErrorBoundary>{element}</ErrorBoundary>
+      {/* Atskira Suspense riba: kol gidas kraunasi, pats puslapis jau rodomas */}
+      <Suspense fallback={null}>
+        <PageGuide />
+      </Suspense>
+    </PageTransition>
+  )
+}
+
 function AnimatedRoutes() {
   const location = useLocation()
 
   return (
     <AnimatePresence mode="wait">
-      {/* Pridedant naują maršrutą, jį būtina įrašyti ir į scripts/generate-meta.mjs – adresai,
-          kuriems ten nesugeneruotas HTML failas, serveryje grąžina 404 būseną */}
+      {/* Pridedant naują maršrutą, jį būtina įrašyti ir į PRERENDER_ROUTES (src/entry-server.tsx) – adresai,
+          kuriems nesugeneruotas HTML failas, serveryje grąžina 404 būseną */}
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><ErrorBoundary><Home /></ErrorBoundary></PageTransition>} />
-        <Route path="/dienos-runa" element={<PageTransition><ErrorBoundary><DailyRune /></ErrorBoundary></PageTransition>} />
-        <Route path="/trys-runos" element={<PageTransition><ErrorBoundary><ThreeRune /></ErrorBoundary></PageTransition>} />
-        <Route path="/penkiu-runu-kryzius" element={<PageTransition><ErrorBoundary><FiveRuneCross /></ErrorBoundary></PageTransition>} />
-        <Route path="/septiniu-runu-zemelapis" element={<PageTransition><ErrorBoundary><SevenRuneMap /></ErrorBoundary></PageTransition>} />
-        <Route path="/biblioteka" element={<PageTransition><ErrorBoundary><RuneLibrary /></ErrorBoundary></PageTransition>} />
-        <Route path="/konverteris" element={<PageTransition><ErrorBoundary><RuneConverter /></ErrorBoundary></PageTransition>} />
-        <Route path="/profilis" element={<PageTransition><ErrorBoundary><Profile /></ErrorBoundary></PageTransition>} />
-        <Route path="/prisijungti" element={<PageTransition><ErrorBoundary><Auth /></ErrorBoundary></PageTransition>} />
-        <Route path="/taip-ne" element={<PageTransition><ErrorBoundary><YesNoRune /></ErrorBoundary></PageTransition>} />
-        <Route path="/privatumo-politika" element={<PageTransition><ErrorBoundary><PrivacyPolicy /></ErrorBoundary></PageTransition>} />
-        <Route path="/naudojimosi-salygos" element={<PageTransition><ErrorBoundary><TermsOfService /></ErrorBoundary></PageTransition>} />
-        <Route path="/premium" element={<PageTransition><ErrorBoundary><Premium /></ErrorBoundary></PageTransition>} />
-        <Route path="/celtic-kryzius" element={<PageTransition><ErrorBoundary><CelticCross /></ErrorBoundary></PageTransition>} />
-        <Route path="/meiles-skaitymas" element={<PageTransition><ErrorBoundary><LoveReading /></ErrorBoundary></PageTransition>} />
-        <Route path="/istorija" element={<PageTransition><ErrorBoundary><ReadingHistory /></ErrorBoundary></PageTransition>} />
-        <Route path="/horoskopas" element={<PageTransition><ErrorBoundary><RuneHoroscope /></ErrorBoundary></PageTransition>} />
-        <Route path="/dienorastis" element={<PageTransition><ErrorBoundary><RuneJournal /></ErrorBoundary></PageTransition>} />
-        <Route path="/metu-runos" element={<PageTransition><ErrorBoundary><YearRunes /></ErrorBoundary></PageTransition>} />
-        <Route path="/kuciu-burimas" element={<PageTransition><ErrorBoundary><KuciosReading /></ErrorBoundary></PageTransition>} />
+        <Route path="/" element={page(<Home />)} />
+        <Route path="/dienos-runa" element={page(<DailyRune />)} />
+        <Route path="/trys-runos" element={page(<ThreeRune />)} />
+        <Route path="/penkiu-runu-kryzius" element={page(<FiveRuneCross />)} />
+        <Route path="/septiniu-runu-zemelapis" element={page(<SevenRuneMap />)} />
+        <Route path="/biblioteka" element={page(<RuneLibrary />)} />
+        <Route path="/konverteris" element={page(<RuneConverter />)} />
+        <Route path="/profilis" element={page(<Profile />)} />
+        <Route path="/prisijungti" element={page(<Auth />)} />
+        <Route path="/taip-ne" element={page(<YesNoRune />)} />
+        <Route path="/privatumo-politika" element={page(<PrivacyPolicy />)} />
+        <Route path="/naudojimosi-salygos" element={page(<TermsOfService />)} />
+        <Route path="/premium" element={page(<Premium />)} />
+        <Route path="/celtic-kryzius" element={page(<CelticCross />)} />
+        <Route path="/meiles-skaitymas" element={page(<LoveReading />)} />
+        <Route path="/istorija" element={page(<ReadingHistory />)} />
+        <Route path="/horoskopas" element={page(<RuneHoroscope />)} />
+        <Route path="/dienorastis" element={page(<RuneJournal />)} />
+        <Route path="/metu-runos" element={page(<YearRunes />)} />
+        <Route path="/kuciu-burimas" element={page(<KuciosReading />)} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
@@ -120,8 +137,8 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white flex flex-col relative">
-      {/* Animated mystical background */}
-      <AnimatedBackground />
+      {/* Animated mystical background (statiniame HTML nereikalingas – tik dekoracija) */}
+      {!IS_PRERENDER && <AnimatedBackground />}
 
       {/* Main content */}
       <div className="relative z-10 flex flex-col min-h-screen w-full">
@@ -138,27 +155,45 @@ function AppContent() {
         {/* Pokalbių mygtukas (z-40) tame pačiame sluoksnyje kaip antraštė ir slapukų juosta (z-50),
             kad neuždengtų atidaryto meniu ir slapukų mygtukų */}
         {/* Kvietimas sekti soc. tinklus – prieš pokalbių langą, kad atidarytas pokalbis jį uždengtų */}
-        <SocialFollowPopup />
-        <ChatWidget />
-        <CookieConsent />
+        {!IS_PRERENDER && (
+          <>
+            <SocialFollowPopup />
+            <ChatWidget />
+            <CookieConsent />
+          </>
+        )}
       </div>
     </div>
   )
 }
 
-function App() {
+/** Bendri tiekėjai. Maršrutizatorių paduoda naršyklė (BrowserRouter) arba statinio HTML generatorius (StaticRouter). */
+export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <PremiumProvider>
-          <BrowserRouter>
-            <ToastProvider>
-              <AppContent />
-            </ToastProvider>
-          </BrowserRouter>
-        </PremiumProvider>
+        <PremiumProvider>{children}</PremiumProvider>
       </AuthProvider>
     </ErrorBoundary>
+  )
+}
+
+/** Visa programa maršrutizatoriaus viduje */
+export function AppShell() {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
+  )
+}
+
+function App() {
+  return (
+    <AppProviders>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
+    </AppProviders>
   )
 }
 

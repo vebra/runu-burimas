@@ -1,6 +1,8 @@
 import { Sparkles, TrendingUp, Zap } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { FeatureDiagramKind } from './FeatureDiagram'
+import { faqJsonLd } from '../../content/faq'
+import { HOME_FAQ } from '../../content/homeFaq'
 
 type IconType = ComponentType<{ className?: string }>
 
@@ -150,37 +152,23 @@ export const stats: { icon: IconType; value: string; label: string; borderClass:
   },
 ]
 
-
-/** Pradžios puslapio struktūriniai duomenys (JSON-LD). WebApplication schema yra index.html faile. */
+/**
+ * Pradžios puslapio struktūriniai duomenys (JSON-LD): pati programėlė ir dažni klausimai.
+ * Svetainės ir jos valdytojo (Organization, WebSite) duomenys yra index.html faile.
+ */
 export const homeJsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Kas yra Elder Futhark runos?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Elder Futhark yra seniausia žinoma runų abėcėlė, sudaryta iš 24 simbolių. Ji buvo naudojama germanų tautų nuo 2 iki 8 amžiaus rašymui, būrimui ir maginiams tikslams.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Kaip veikia runų būrimas?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Runų būrimas veikia traukiant runas atsitiktine tvarka ir interpretuojant jų reikšmes pagal poziciją ir orientaciją (tiesi arba apversta). Kiekviena runa turi unikalią reikšmę.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Ar runų būrimas yra nemokamas?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Kasdienė runa, runų biblioteka, runų konverteris ir gimimo runa yra nemokami. Taip/Ne ir trijų runų būrimai nemokamai prieinami ribotai, o Premium narystė atrakina neribotus būrimus, išplėstinius būrimo metodus ir AI interpretacijas.',
-        },
-      },
-    ],
+    '@type': 'WebApplication',
+    name: 'Runų Būrimas',
+    url: 'https://www.runes.lt/',
+    description: 'Atraskite senovės išmintį per Elder Futhark runas. Kasdienės runos, būrimai, runų biblioteka ir dienoraštis.',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'lt',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', availability: 'https://schema.org/InStock' },
+    publisher: { '@id': 'https://www.runes.lt/#organization' },
   },
+  faqJsonLd(HOME_FAQ),
 ]

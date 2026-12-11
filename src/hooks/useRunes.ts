@@ -3,10 +3,12 @@ import { supabase } from '../lib/supabase'
 import type { Rune, DailyRune, Divination, RuneSpread } from '../types/database'
 import { sanitizeNotes, sanitizeQuestion } from '../utils/sanitize'
 import { localDateKey } from '../utils/freeQuota'
+import { prerenderedRunes } from '../lib/prerender'
 
 export function useRunes() {
-  const [runes, setRunes] = useState<Rune[]>([])
-  const [loading, setLoading] = useState(true)
+  // Generuojant statinį HTML runos paduodamos iš anksto; naršyklėje jos parsisiunčiamos kaip įprasta
+  const [runes, setRunes] = useState<Rune[]>(() => prerenderedRunes() ?? [])
+  const [loading, setLoading] = useState(() => prerenderedRunes() === null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {

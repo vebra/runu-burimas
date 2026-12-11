@@ -9,9 +9,9 @@ export function ProfileLoginPrompt() {
     <div className="min-h-[calc(100svh-4rem)] py-12 px-4" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div className="text-center" style={{ width: '100%', maxWidth: '448px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}>
         <IconBadge icon={Lock} />
-        <h2 className="text-2xl font-cinzel font-bold text-white">
+        <h1 className="text-2xl font-cinzel font-bold text-white">
           Prisijunkite
-        </h2>
+        </h1>
         <p className="text-gray-400">
           Norėdami matyti profilį, turite prisijungti.
         </p>

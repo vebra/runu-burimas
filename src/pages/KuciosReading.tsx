@@ -31,8 +31,9 @@ export function KuciosReading() {
     title: 'Kūčių Būrimas Runomis',
     description: `Kūčių būrimas runomis — trys Elder Futhark runos atskleis, ką palikti senuosiuose metuose, ką pasiimti ir ko laukti naujaisiais. Atviras tik gruodžio ${KUCIOS_DAYS.first}–${KUCIOS_DAYS.last} d.`,
     keywords: 'Kūčių burtai, Kūčių būrimas, Kūčių nakties burtai, būrimas runomis, Kalėdų burtai, naujų metų būrimas, Elder Futhark',
-    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    // Dalinimosi paveikslėlis (1200x630) – iš čia jis patenka ir į statinį HTML (scripts/prerender.mjs)
     image: 'https://www.runes.lt/og-kuciu-burimas.jpg',
+    imageAlt: 'Kūčių būrimas runomis – trys švytinčios runos ant šventinio stalo',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',

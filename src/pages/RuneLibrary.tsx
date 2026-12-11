@@ -2,12 +2,15 @@ import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import { useSEO } from '../hooks/useSEO'
+import { useJsonLd, useSEO } from '../hooks/useSEO'
 import { EmptySearchResults } from '../components/common/EmptyState'
 import { AboutRunes } from '../components/library/AboutRunes'
 import { AettFilters } from '../components/library/AettFilters'
 import { RuneGridCard } from '../components/library/RuneGridCard'
 import { RuneDetailModal } from '../components/library/RuneDetailModal'
+import { RuneMeanings } from '../components/library/RuneMeanings'
+import { runeTermsJsonLd } from '../components/library/libraryData'
+import { IS_PRERENDER } from '../lib/prerender'
 import { useRunes, useFavorites } from '../hooks/useRunes'
 import type { Rune } from '../types/database'
 
@@ -36,7 +39,10 @@ export function RuneLibrary() {
   const [filterAett, setFilterAett] = useState<string | null>(null)
   const [revealedRunes, setRevealedRunes] = useState<Set<string>>(new Set())
   const [selectedRune, setSelectedRune] = useState<Rune | null>(null)
-  const [showAbout, setShowAbout] = useState(false)
+  // Statiniame HTML aprašymas išskleistas, kad jo tekstas būtų matomas be JavaScript
+  const [showAbout, setShowAbout] = useState(IS_PRERENDER)
+  const runeTerms = useMemo(() => (runes.length > 0 ? runeTermsJsonLd(runes) : null), [runes])
+  useJsonLd('seo-jsonld-runes', runeTerms)
 
   useEffect(() => {
     if (user) {
@@ -125,6 +131,9 @@ export function RuneLibrary() {
             ))}
           </motion.div>
         )}
+
+        {/* Visų runų reikšmės tekstu – rodomos nepriklausomai nuo pasirinkto filtro */}
+        <RuneMeanings runes={runes} />
 
         {/* Detali runos informacija */}
         <AnimatePresence>

@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { trackPageView } from '../lib/analytics'
+import { IS_PRERENDER, collectHead, collectJsonLd } from '../lib/prerender'
 
 const SITE_NAME = 'Runų Būrimas'
 const BASE_URL = 'https://www.runes.lt'
 const DEFAULT_TITLE = `${SITE_NAME} 🔮 | Sužinok savo likimą`
 const DEFAULT_DESCRIPTION = 'Atraskite senovės išmintį per Elder Futhark runas. Kasdienės runos, būrimai, runų biblioteka ir dienoraštis. Pradėkite savo dvasinį kelią šiandien!'
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`
+const DEFAULT_IMAGE_ALT = 'Runų Būrimas - Sužinok savo likimą'
 const DEFAULT_KEYWORDS = 'runos, runų būrimas, Elder Futhark, būrimas internetu, runų reikšmės, kasdienė runa, runų horoskopas, ateities spėjimas, nemokamas būrimas, skandinavų runos, vikingų runos'
 
 export interface SEOConfig {
@@ -14,6 +16,8 @@ export interface SEOConfig {
   description?: string
   keywords?: string
   image?: string
+  /** Paveikslėlio aprašymas socialiniams tinklams (twitter:image:alt) */
+  imageAlt?: string
   type?: string
   noindex?: boolean
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
@@ -56,6 +60,21 @@ function removeJsonLd(id: string) {
   if (el) el.remove()
 }
 
+/**
+ * Papildomas JSON-LD blokas puslapio <head> dalyje (pvz. DUK). `id` – <script> elemento id:
+ * statiniame HTML blokas jau yra su tuo pačiu id, todėl naršyklėje jis atnaujinamas, o ne dubliuojamas.
+ */
+export function useJsonLd(id: string, data: Record<string, unknown> | Record<string, unknown>[] | null) {
+  const text = data ? JSON.stringify(data) : null
+  if (IS_PRERENDER && data) collectJsonLd(id, data)
+
+  useEffect(() => {
+    if (!text) return
+    setJsonLd(id, text)
+    return () => removeJsonLd(id)
+  }, [id, text])
+}
+
 export function useSEO(config: SEOConfig = {}) {
   const location = useLocation()
   const {
@@ -63,11 +82,30 @@ export function useSEO(config: SEOConfig = {}) {
     description = DEFAULT_DESCRIPTION,
     keywords,
     image = DEFAULT_IMAGE,
+    imageAlt,
     type = 'website',
     noindex = false,
   } = config
   // JSON-LD lyginamas kaip tekstas, kad naujas objektas kiekvieno atvaizdavimo metu nepaleistų efekto iš naujo
   const jsonLdText = config.jsonLd ? JSON.stringify(config.jsonLd) : null
+
+  // Generuojant statinį HTML efektai nevykdomi – tie patys duomenys perduodami scripts/prerender.mjs
+  if (IS_PRERENDER) {
+    collectHead({
+      title: title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE,
+      description,
+      keywords: keywords ?? DEFAULT_KEYWORDS,
+      image,
+      imageAlt,
+      type,
+      robots: noindex ? 'noindex, nofollow' : 'index, follow',
+      canonicalUrl: `${BASE_URL}${location.pathname}`,
+    })
+    if (config.jsonLd) collectJsonLd('seo-jsonld-page', config.jsonLd)
+    const crumbs = buildBreadcrumbs(location.pathname, title)
+    // Neindeksuojamiems puslapiams (paskyra, 404) naršymo kelias statiniame HTML nereikalingas
+    if (!noindex && crumbs.itemListElement.length > 1) collectJsonLd('seo-jsonld-breadcrumb', crumbs)
+  }
 
   useEffect(() => {
     // Title
@@ -100,6 +138,7 @@ export function useSEO(config: SEOConfig = {}) {
     setMetaTag('twitter:title', fullTitle)
     setMetaTag('twitter:description', description)
     setMetaTag('twitter:image', image)
+    setMetaTag('twitter:image:alt', imageAlt ?? DEFAULT_IMAGE_ALT)
     setMetaTag('twitter:url', canonicalUrl)
 
     // JSON-LD (page-specific)
@@ -128,12 +167,13 @@ export function useSEO(config: SEOConfig = {}) {
       setMetaTag('twitter:title', DEFAULT_TITLE)
       setMetaTag('twitter:description', DEFAULT_DESCRIPTION)
       setMetaTag('twitter:image', DEFAULT_IMAGE)
+      setMetaTag('twitter:image:alt', DEFAULT_IMAGE_ALT)
       setMetaTag('twitter:url', BASE_URL + '/')
       removeJsonLd('seo-jsonld-page')
       removeJsonLd('seo-jsonld-breadcrumb')
       setMetaTag('keywords', DEFAULT_KEYWORDS)
     }
-  }, [title, description, keywords, image, type, noindex, jsonLdText, location.pathname])
+  }, [title, description, keywords, image, imageAlt, type, noindex, jsonLdText, location.pathname])
 }
 
 const PATH_LABELS: Record<string, string> = {

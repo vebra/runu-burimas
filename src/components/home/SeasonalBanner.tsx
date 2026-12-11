@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { KUCIOS_DAYS, isKuciosSeason, isYearRunesSeason, kuciosWindow, readingYear } from '../../config/seasonal'
 import { pluralLt } from '../../utils/plural'
+import { IS_PRERENDER } from '../../lib/prerender'
 
 interface SeasonalCard {
   to: string
@@ -22,8 +23,10 @@ export function SeasonalBanner() {
   const cards: SeasonalCard[] = []
 
   if (isKuciosSeason()) {
-    const countdown =
-      kucios.state === 'open'
+    // Statiniame HTML dienų skaičius pasentų, todėl ten rodomos tik datos
+    const countdown = IS_PRERENDER
+      ? `Gruodžio ${KUCIOS_DAYS.first}–${KUCIOS_DAYS.last} d.`
+      : kucios.state === 'open'
         ? 'Atvira dabar'
         : kucios.daysLeft === 1
           ? 'Atsivers rytoj'

@@ -28,8 +28,9 @@ export function ThreeRune() {
     title: 'Trijų Runų Būrimas',
     description: 'Trijų runų būrimas — praeitis, dabartis ir ateitis. Gaukite įžvalgas apie savo gyvenimą per Elder Futhark runų išmintį.',
     keywords: 'trijų runų būrimas, 3 runos, praeitis dabartis ateitis, runų būrimas internetu, Elder Futhark būrimas',
-    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    // Dalinimosi paveikslėlis (1200x630) – iš čia jis patenka ir į statinį HTML (scripts/prerender.mjs)
     image: 'https://www.runes.lt/og-trys-runos.jpg',
+    imageAlt: 'Trijų runų būrimas – trys runų akmenys eilėje žvakės šviesoje',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',

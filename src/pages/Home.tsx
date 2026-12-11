@@ -2,7 +2,7 @@ import { useSEO } from '../hooks/useSEO'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { MobileHero } from '../components/home/MobileHero'
 import { DesktopHero } from '../components/home/DesktopHero'
-import { AboutSection, FeaturesSection, StatsSection } from '../components/home/HomeSections'
+import { AboutSection, FaqSection, FeaturesSection, StatsSection } from '../components/home/HomeSections'
 import { ElderFutharkSection, CtaSection } from '../components/home/HomeShowcase'
 import { PremiumTeaser } from '../components/home/PremiumTeaser'
 import { SeasonalBanner } from '../components/home/SeasonalBanner'
@@ -38,6 +38,7 @@ export function Home() {
       <PremiumTeaser />
       <ElderFutharkSection />
       <StatsSection />
+      <FaqSection />
       <CtaSection />
     </div>
   )

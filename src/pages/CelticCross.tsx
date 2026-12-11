@@ -24,8 +24,9 @@ export function CelticCross() {
     title: 'Keltų Kryžius',
     description: 'Keltų kryžiaus runų būrimas — vienas išsamiausių būrimo metodų su 10 pozicijų. Premium Elder Futhark runų būrimas.',
     keywords: 'keltų kryžius, 10 runų būrimas, celtic cross, išsamus būrimas, premium runų būrimas, keltų runos, pilnas būrimas',
-    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    // Dalinimosi paveikslėlis (1200x630) – iš čia jis patenka ir į statinį HTML (scripts/prerender.mjs)
     image: 'https://www.runes.lt/og-keltu-kryzius.jpg',
+    imageAlt: 'Keltų kryžius – dešimt runų akmenų, išdėliotų kryžiumi ir stulpeliu',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',

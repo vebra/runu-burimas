@@ -4,6 +4,8 @@ import { motion, type Variants } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { FeatureCard } from './FeatureCard'
 import { features, stats } from './homeData'
+import { FaqItems } from '../common/FaqList'
+import { HOME_FAQ } from '../../content/homeFaq'
 import kylver640 from '../../assets/kylverio-akmuo-640.webp'
 import kylver1024 from '../../assets/kylverio-akmuo-1024.webp'
 
@@ -191,6 +193,19 @@ export function StatsSection() {
               <div className="text-xs leading-snug text-gray-400 sm:text-base">{stat.label}</div>
             </motion.div>
           ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function FaqSection() {
+  return (
+    <section id="duk" className="scroll-mt-16 px-5 py-16 sm:px-6 md:py-24">
+      <div className="mx-auto max-w-3xl">
+        <SectionHeading overline="Klausimai" title="Dažni klausimai" subtitle="Trumpai apie runas, būrimą ir šią svetainę" />
+        <div className="rounded-2xl border border-gray-700/50 bg-gray-800/30 p-5 sm:p-8">
+          <FaqItems items={HOME_FAQ} />
         </div>
       </div>
     </section>

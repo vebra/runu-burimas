@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, createElement } from 'react'
 import { supabase } from '../lib/supabase'
 import type { User, Session } from '@supabase/supabase-js'
+import { IS_PRERENDER } from '../lib/prerender'
 
 interface AuthState {
   user: User | null
@@ -22,7 +23,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     session: null,
-    loading: true,
+    // Statiniame HTML rodomas neprisijungusio lankytojo vaizdas, o ne krovimosi ženklas
+    loading: !IS_PRERENDER,
   })
 
   useEffect(() => {

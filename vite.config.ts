@@ -5,11 +5,13 @@ import { compression } from 'vite-plugin-compression2'
 import path from 'path'
 
 // https://vite.dev/config/
-export default defineConfig({
+// `isSsrBuild` – antrasis build'as (`vite build --ssr`), iš kurio scripts/prerender.mjs generuoja statinį HTML.
+// Jam nereikia nei suspaustų failų, nei skaidymo į gabalus.
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    compression({ algorithms: ['gzip', 'brotliCompress'] }),
+    ...(isSsrBuild ? [] : [compression({ algorithms: ['gzip', 'brotliCompress'] })]),
   ],
   base: '/',
   resolve: {
@@ -19,9 +21,9 @@ export default defineConfig({
     },
   },
   build: {
-    rollupOptions: {
+    rollupOptions: isSsrBuild ? {} : {
       output: {
-        manualChunks(id) {
+        manualChunks(id: string) {
           if (id.includes('node_modules')) {
             if (id.includes('react-dom')) return 'vendor-react-dom'
             if (id.includes('react-router-dom') || id.includes('@remix-run') || id.includes('turbo-stream')) return 'vendor-router'
@@ -33,4 +35,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

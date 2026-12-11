@@ -4,13 +4,7 @@ import { Button } from './Button'
 import { useToast } from '../../hooks/useToast'
 import { trackShare } from '../../lib/analytics'
 import type { Rune } from '../../types/database'
-
-/** Kortelių failai aplanke public/korteles/ – eilės tvarka pagal runos poziciją (1–24) */
-const CARD_SLUGS = [
-  'fehu', 'uruz', 'thurisaz', 'ansuz', 'raidho', 'kenaz', 'gebo', 'wunjo',
-  'hagalaz', 'nauthiz', 'isa', 'jera', 'eihwaz', 'perthro', 'algiz', 'sowilo',
-  'tiwaz', 'berkano', 'ehwaz', 'mannaz', 'laguz', 'ingwaz', 'dagaz', 'othala',
-] as const
+import { RUNE_SLUGS, runeCardBase } from '../../utils/runeCards'
 
 const SHARE_LINKS = {
   daily: 'https://www.runes.lt/dienos-runa',
@@ -26,21 +20,16 @@ interface RuneShareCardProps {
   className?: string
 }
 
-function cardBase(position: number): string | null {
-  const slug = CARD_SLUGS[position - 1]
-  return slug ? `/korteles/${String(position).padStart(2, '0')}-${slug}` : null
-}
-
 /** Paruošta runos kortelė (1080×1350): atsisiųsti arba pasidalinti ja, kur naršyklė tai leidžia */
 export function RuneShareCard({ rune, source, compact = false, className = '' }: RuneShareCardProps) {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
 
-  const base = cardBase(rune.position)
+  const base = runeCardBase(rune.position)
   if (!base) return null
 
   const imageUrl = `${base}.jpg`
-  const fileName = `runa-${CARD_SLUGS[rune.position - 1]}.jpg`
+  const fileName = `runa-${RUNE_SLUGS[rune.position - 1]}.jpg`
 
   // Dalinimasis failais veikia tik dalyje naršyklių (daugiausia telefonuose)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function'

@@ -150,6 +150,15 @@
 }
 
 @layer components {
+  /*
+   * Statinis puslapio HTML, kurį build'o metu sugeneruoja scripts/prerender.mjs paieškos ir AI robotams.
+   * Naršyklėje jis paslėptas ir dingsta, kai tik užsikrauna programa (React išvalo #root), todėl lankytojas
+   * nemato dvigubo turinio. Išjungus JavaScript jį parodo <noscript> stilius index.html faile.
+   */
+  #root > .prerendered {
+    display: none;
+  }
+
   /* ===== TIPOGRAFIJA ===== */
   .display-xl {
     font-family: var(--font-cinzel);

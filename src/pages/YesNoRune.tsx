@@ -32,8 +32,9 @@ export function YesNoRune() {
     title: 'Taip arba Ne Būrimas',
     description: 'Užduokite klausimą ir gaukite atsakymą Taip arba Ne per Elder Futhark runą. Paprastas ir greitas runų būrimas.',
     keywords: 'taip ar ne būrimas, greitas būrimas, atsakymas į klausimą, runų orakulas, taip ne runa, būrimas online',
-    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    // Dalinimosi paveikslėlis (1200x630) – iš čia jis patenka ir į statinį HTML (scripts/prerender.mjs)
     image: 'https://www.runes.lt/og-taip-ne.jpg',
+    imageAlt: 'Taip arba Ne būrimas – vienas runų akmuo su švytinčia runa',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',

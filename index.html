@@ -82,49 +82,61 @@
     <link rel="alternate" hreflang="lt" href="https://www.runes.lt/" />
     <link rel="alternate" hreflang="x-default" href="https://www.runes.lt/" />
     
-    <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
+    <!-- Structured Data (JSON-LD): svetainė ir jos valdytojas – vienodi visuose puslapiuose.
+         Puslapių JSON-LD (DUK, naršymo kelias ir kt.) prideda scripts/prerender.mjs ir useSEO(). -->
+    <script type="application/ld+json" id="seo-jsonld-site">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Runų Būrimas",
-      "url": "https://www.runes.lt/",
-      "description": "Atraskite senovės išmintį per Elder Futhark runas. Kasdienės runos, būrimai, runų biblioteka ir dienoraštis.",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "Web",
-      "inLanguage": "lt",
-      "availableLanguage": {
-        "@type": "Language",
-        "name": "Lithuanian",
-        "alternateName": "lt"
-      },
-      "areaServed": {
-        "@type": "Country",
-        "name": "Lietuva",
-        "sameAs": "https://en.wikipedia.org/wiki/Lithuania"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EUR",
-        "availability": "https://schema.org/InStock"
-      },
-      "author": {
-        "@type": "Organization",
-        "name": "Runų Būrimas",
-        "url": "https://www.runes.lt"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.runes.lt/#organization",
+          "name": "Runų Būrimas",
+          "alternateName": "runes.lt",
+          "url": "https://www.runes.lt/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.runes.lt/icons/icon-512x512.png",
+            "width": 512,
+            "height": 512
+          },
+          "image": "https://www.runes.lt/og-image.jpg",
+          "description": "Lietuviška Elder Futhark runų būrimo svetainė: kasdienė runa, būrimai, runų reikšmių biblioteka ir runų horoskopas.",
+          "email": "info@runes.lt",
+          "areaServed": { "@type": "Country", "name": "Lietuva" },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "info@runes.lt",
+            "availableLanguage": "Lithuanian",
+            "areaServed": "LT"
+          },
+          "sameAs": [
+            "https://www.instagram.com/rununamai/",
+            "https://www.facebook.com/runeslt"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.runes.lt/#website",
+          "name": "Runų Būrimas",
+          "url": "https://www.runes.lt/",
+          "inLanguage": "lt",
+          "publisher": { "@id": "https://www.runes.lt/#organization" }
+        }
+      ]
     }
     </script>
+
+    <!-- Statinis puslapio turinys (žr. scripts/prerender.mjs) rodomas tik tada, kai JavaScript išjungtas -->
+    <noscript><style>#root > .prerendered { display: block !important; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <div style="max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; font-family: sans-serif; color: #e5e7eb; text-align: center">
-        <h1>Runų Būrimas</h1>
-        <p>Atraskite senovės išmintį per Elder Futhark runas: kasdienė runa, būrimai, runų biblioteka ir dienoraštis.</p>
-        <p>Kad svetainė veiktų, naršyklėje įjunkite JavaScript.</p>
-      </div>
+      <p style="max-width: 40rem; margin: 2rem auto; padding: 0 1.5rem; font-family: sans-serif; color: #e5e7eb; text-align: center">
+        Runų traukimui ir paskyrai reikalingas JavaScript – įjunkite jį naršyklėje. Runų reikšmes ir būrimų aprašymus galite skaityti ir be jo.
+      </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

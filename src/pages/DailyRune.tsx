@@ -17,6 +17,7 @@ import { RuneLoader } from '../components/common/RuneLoader'
 import { useSEO } from '../hooks/useSEO'
 import { RuneStone } from '../components/common/RuneStone'
 import { RuneShareCard } from '../components/common/RuneShareCard'
+import { IS_PRERENDER } from '../lib/prerender'
 
 const ANON_KEY = 'daily_rune'
 
@@ -113,14 +114,17 @@ export function DailyRune() {
           <h1 className="text-4xl md:text-5xl font-cinzel font-bold text-white">
             Kasdienė Runa
           </h1>
-          <p className="text-gray-400 text-lg">
-            {new Date().toLocaleDateString('lt-LT', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </p>
+          {/* Statiniame HTML data būtų build'o diena, todėl ten ji nerodoma */}
+          {!IS_PRERENDER && (
+            <p className="text-gray-400 text-lg">
+              {new Date().toLocaleDateString('lt-LT', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </p>
+          )}
         </motion.div>
 
         {/* Traukimo mygtukas - kai nėra runos */}

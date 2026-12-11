@@ -34,6 +34,9 @@ export function PremiumPaywall({
     trackPaywallView(title, reason)
   }, [title, reason])
 
+  // Viso puslapio variante tai vienintelė puslapio antraštė, todėl ji turi būti <h1>
+  const Heading = inline ? 'h2' : 'h1'
+
   return (
     <div className={`w-full flex justify-center items-center ${inline ? '' : 'min-h-[calc(100svh-4rem)] px-4 sm:px-6 py-10'}`}>
       <motion.div
@@ -57,9 +60,9 @@ export function PremiumPaywall({
           </div>
         )}
 
-        <h2 className={`font-cinzel font-bold text-white ${banner ? 'mt-3' : ''}`} style={{ fontSize: 'clamp(1.5rem, 5vw, 2.5rem)' }}>
+        <Heading className={`font-cinzel font-bold text-white ${banner ? 'mt-3' : ''}`} style={{ fontSize: 'clamp(1.5rem, 5vw, 2.5rem)' }}>
           {title}
-        </h2>
+        </Heading>
 
         <p className="font-cormorant italic text-gray-300 leading-relaxed" style={{ fontSize: 'clamp(1.05rem, 3vw, 1.35rem)' }}>
           {description}

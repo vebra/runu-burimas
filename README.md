@@ -71,6 +71,7 @@ src/
 │   ├── premium/       # Kainų kortelės, palyginimo lentelė, paywall, kodo aktyvavimas
 │   ├── reading/       # Kasdienės runos, Taip/Ne ir Trijų runų rezultatų blokai
 │   └── spread/        # Būrimų išdėstymų komponentai
+├── content/           # Puslapių aprašymai ir DUK (rodomi puslapyje, statiniame HTML ir llms.txt)
 ├── config/
 │   └── access.ts      # Nemokamo plano ribos, kainos ir Premium privalumų sąrašas
 ├── hooks/             # useAuth, useRunes, usePremium, useSEO, useIsMobile, useToast...
@@ -79,9 +80,38 @@ src/
 │   ├── consent.ts     # Slapukų sutikimas ir Google Analytics įkėlimas
 │   └── analytics.ts   # Analitikos įvykiai
 ├── pages/             # Visi puslapiai
+├── entry-server.tsx   # Statinio HTML generatoriaus įėjimo taškas ir maršrutų sąrašas
 ├── types/             # TypeScript tipai
 └── utils/             # Pagalbinės funkcijos
 ```
+
+### 🤖 Statinis HTML paieškai ir AI agentams
+
+Svetainė yra React programa, tačiau `npm run build` kiekvienam puslapiui sugeneruoja ir pilną statinį HTML –
+kad paieškos bei AI robotai (GPTBot, ClaudeBot, PerplexityBot ir kt.), kurie nevykdo JavaScript, matytų visą tekstą.
+
+Build'as vyksta trimis žingsniais:
+
+1. `vite build` – įprasta naršyklės versija (`dist/`).
+2. `vite build --ssr src/entry-server.tsx` – ta pati programa serveriniam atvaizdavimui (`dist-ssr/`, laikinas).
+3. `node scripts/prerender.mjs` – kiekvieną maršrutą atvaizduoja į `dist/<kelias>/index.html` su jo `<title>`,
+   meta žymomis ir JSON-LD, sukuria `404.html`, `sitemap.xml`, `llms.txt` ir `llms-full.txt`.
+
+Ką svarbu žinoti:
+
+- **Naujas maršrutas** įrašomas dviejose vietose: `src/App.tsx` ir `PRERENDER_ROUTES` (`src/entry-server.tsx`).
+  Adresas be sugeneruoto failo serveryje grąžina 404.
+- **Puslapių aprašymai ir DUK** rašomi `src/content/` (`pageGuides.ts`, `guides/`, `homeFaq.ts`). Iš ten jie patenka
+  į puslapį, statinį HTML, FAQPage JSON-LD ir `llms-full.txt`. Ribos ir pozicijų pavadinimai imami iš tų pačių
+  konfigūracijos failų kaip ir programoje, todėl tekstas nepasensta pakeitus `FREE_LIMITS`.
+- **Statinis HTML rodomas neprisijungusio lankytojo akimis.** Kas priklauso nuo dienos (datos, atgalinis skaičiavimas),
+  jame praleidžiama – žr. `IS_PRERENDER` (`src/lib/prerender.ts`).
+- Naršyklėje statinis HTML paslėptas (`.prerendered`, `src/index.css`) ir pakeičiamas programa, kai tik ji užsikrauna.
+  Išjungus JavaScript jis rodomas kaip paprastas puslapis.
+- Runų reikšmės build'o metu paimamos iš Supabase `runes` lentelės, todėl build'ui reikalingi
+  `VITE_SUPABASE_URL` ir `VITE_SUPABASE_ANON_KEY`. Jei Supabase nepasiekiamas, build'as nesustoja – tik išveda įspėjimą.
+- **Content-Security-Policy** nustatyta `vercel.json`. Pridedant naują išorinį šaltinį (skriptą, šriftą, API),
+  jo adresą reikia įrašyti ir ten – kitaip naršyklė jį užblokuos.
 
 ### 💰 Nemokamas planas ir Premium
 

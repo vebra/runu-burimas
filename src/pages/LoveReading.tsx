@@ -24,8 +24,9 @@ export function LoveReading() {
     title: 'Meilės Būrimas',
     description: 'Meilės runų būrimas — sužinokite apie savo santykius, partnerio energiją ir meilės potencialą per Elder Futhark runas.',
     keywords: 'meilės būrimas, santykių būrimas, meilės runos, partnerio energija, meilės prognozė, romantinis būrimas, runų meilės testas',
-    // Tas pats paveikslėlis įrašytas ir scripts/generate-meta.mjs – iš ten jį ima socialiniai tinklai
+    // Dalinimosi paveikslėlis (1200x630) – iš čia jis patenka ir į statinį HTML (scripts/prerender.mjs)
     image: 'https://www.runes.lt/og-meiles-burimas.jpg',
+    imageAlt: 'Meilės būrimas – du runų akmenys, apjuosti raudonu siūlu, ir rožių žiedlapiai',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
