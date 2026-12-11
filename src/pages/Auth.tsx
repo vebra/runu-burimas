@@ -11,6 +11,8 @@ import { Input } from '../components/common/Input'
 import { useToast } from '../hooks/useToast'
 import { trackLogin, trackSignUp } from '../lib/analytics'
 import { RuneStone } from '../components/common/RuneStone'
+import { readPlanIntent, planIntentMetadata } from '../lib/planIntent'
+import { formatEur } from '../config/access'
 
 export function Auth() {
   useSEO({
@@ -18,7 +20,10 @@ export function Auth() {
     description: 'Prisijunkite prie Runų Būrimo — išsaugokite savo būrimus, kasdienę runą ir mėgstamas runas.',
     noindex: true,
   })
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login')
+  // Premium puslapyje pasirinktas planas – po prisijungimo mokėjimas tęsiamas su juo
+  const [intentPlan] = useState(() => readPlanIntent())
+  // Planą pasirinkęs lankytojas dažniausiai paskyros dar neturi – jam iškart rodoma registracija
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(intentPlan ? 'signup' : 'login')
   const { signIn, signUp, resetPassword, resendConfirmation, user } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -34,21 +39,25 @@ export function Auth() {
         navigate('/profilis')
         return
       }
-      navigate('/')
+      navigate(readPlanIntent(user) ? '/premium' : '/')
     }
   }, [user, searchParams, navigate, toast])
 
   const handleLogin = async (email: string, password: string) => {
-    await signIn(email, password)
+    const { user: signedIn } = await signIn(email, password)
     trackLogin()
     toast.success('Sėkmingai prisijungta!')
-    navigate('/')
+    navigate(readPlanIntent(signedIn) ? '/premium' : '/')
   }
 
   const handleSignup = async (email: string, password: string) => {
-    await signUp(email, password)
+    await signUp(email, password, planIntentMetadata())
     trackSignUp()
-    toast.success('Registracija sėkminga! Patikrinkite el. paštą.')
+    toast.success(
+      intentPlan
+        ? 'Registracija sėkminga! Patvirtinkite el. paštą – tada iškart tęsime mokėjimą.'
+        : 'Registracija sėkminga! Patikrinkite el. paštą.'
+    )
   }
 
   const handleForgotPassword = async (email: string) => {
@@ -69,6 +78,13 @@ export function Auth() {
             Runų Būrimas
           </h1>
         </motion.div>
+
+        {intentPlan && mode !== 'forgot' && (
+          <p className="mx-auto mb-5 w-full max-w-md rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-center text-sm text-amber-100 sm:text-base">
+            Pasirinkote <strong>{intentPlan.name}</strong> planą ({formatEur(intentPlan.amount)} / {intentPlan.period}).
+            Sukurkite paskyrą arba prisijunkite – iškart po to tęsime mokėjimą.
+          </p>
+        )}
 
         {mode === 'login' && (
           <LoginForm

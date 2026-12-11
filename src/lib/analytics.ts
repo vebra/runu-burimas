@@ -116,6 +116,33 @@ function planItem(plan: Plan) {
   return { item_id: plan.id, item_name: `Premium – ${plan.name}`, price: plan.amount, quantity: 1 }
 }
 
+/**
+ * Paspaustas plano pirkimo mygtukas – ir prisijungus, ir neprisijungus. Pirmas mokėjimo piltuvėlio žingsnis:
+ * plan_selected → (checkout_login_required → sign_up / login → checkout_resumed) → begin_checkout → purchase.
+ */
+export function trackPlanSelected(plan: Plan, loggedIn: boolean) {
+  gtag('event', 'plan_selected', {
+    plan_id: plan.id,
+    currency: 'EUR',
+    value: plan.amount,
+    logged_in: loggedIn,
+  })
+}
+
+/** Planą pasirinkęs lankytojas neprisijungęs – nukreipiamas prisijungti arba registruotis */
+export function trackCheckoutLoginRequired(plan: Plan) {
+  gtag('event', 'checkout_login_required', {
+    plan_id: plan.id,
+  })
+}
+
+/** Prisijungus ar užsiregistravus mokėjimas tęsiamas su anksčiau pasirinktu planu */
+export function trackCheckoutResumed(plan: Plan) {
+  gtag('event', 'checkout_resumed', {
+    plan_id: plan.id,
+  })
+}
+
 /** GA4 standartinis įvykis „begin_checkout" – lankytojas išeina mokėti į Stripe */
 export function trackCheckoutStarted(plan: Plan) {
   gtag('event', 'begin_checkout', {

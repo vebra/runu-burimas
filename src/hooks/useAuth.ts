@@ -11,7 +11,8 @@ interface AuthState {
 
 interface AuthContextValue extends AuthState {
   signIn: (email: string, password: string) => Promise<{ user: User | null; session: Session | null }>
-  signUp: (email: string, password: string) => Promise<{ user: User | null; session: Session | null }>
+  /** `metadata` – papildomi paskyros duomenys, pvz. prieš registraciją pasirinktas Premium planas */
+  signUp: (email: string, password: string, metadata?: Record<string, string>) => Promise<{ user: User | null; session: Session | null }>
   signOut: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
   resendConfirmation: (email: string) => Promise<void>
@@ -58,10 +59,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data
   }, [])
 
-  const signUp = useCallback(async (email: string, password: string) => {
+  const signUp = useCallback(async (email: string, password: string, metadata?: Record<string, string>) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      ...(metadata ? { options: { data: metadata } } : {}),
     })
     if (error) throw error
     return data

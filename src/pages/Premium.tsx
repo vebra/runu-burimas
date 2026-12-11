@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Crown, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
@@ -13,7 +13,15 @@ import { PremiumFaq } from '../components/premium/PremiumFaq'
 import { PremiumActive } from '../components/premium/PremiumActive'
 import { ActivationCode } from '../components/premium/ActivationCode'
 import { ACTIVE_PLANS, BEST_VALUE_PLAN, PLANS, PREMIUM_BENEFITS, formatEur, pricePerMonth, type Plan } from '../config/access'
-import { trackPremiumPageView, trackCheckoutStarted, trackPurchase } from '../lib/analytics'
+import {
+  trackPremiumPageView,
+  trackPlanSelected,
+  trackCheckoutLoginRequired,
+  trackCheckoutResumed,
+  trackCheckoutStarted,
+  trackPurchase,
+} from '../lib/analytics'
+import { clearPlanIntent, readPlanIntent, rememberPlanIntent } from '../lib/planIntent'
 
 /** Planas, kurį lankytojas pasirinko prieš išeidamas mokėti į Stripe – grįžus iš jo GA sužino pirkimo sumą */
 const PENDING_PLAN_KEY = 'rune-app-pending-plan'
@@ -89,13 +97,8 @@ export function Premium() {
     }
   }, [searchParams, toast, navigate, verifySession])
 
-  const handleSubscribe = async (plan: Plan) => {
-    if (!user) {
-      toast.info('Prisijunkite arba sukurkite paskyrą, kad galėtumėte prenumeruoti')
-      navigate('/prisijungti')
-      return
-    }
-
+  /** Sukuria Stripe mokėjimo sesiją ir nukreipia į ją */
+  const startCheckout = useCallback(async (plan: Plan) => {
     trackCheckoutStarted(plan)
     const url = await createCheckout(plan.stripePriceId)
     if (url) {
@@ -104,7 +107,38 @@ export function Premium() {
     } else {
       toast.error('Nepavyko sukurti užsakymo. Bandykite dar kartą.')
     }
+  }, [createCheckout, toast])
+
+  const handleSubscribe = async (plan: Plan) => {
+    trackPlanSelected(plan, !!user)
+    if (!user) {
+      // Planas įsimenamas – prisijungus ar užsiregistravus mokėjimas tęsiamas be antro paspaudimo
+      rememberPlanIntent(plan)
+      trackCheckoutLoginRequired(plan)
+      toast.info('Sukurkite paskyrą arba prisijunkite – iškart po to tęsime mokėjimą')
+      navigate('/prisijungti')
+      return
+    }
+
+    await startCheckout(plan)
   }
+
+  // Prieš prisijungimą pasirinktas planas: parenkamas sąraše ir, jau prisijungus, iškart tęsiamas mokėjimas
+  const [intentPlan] = useState(() => readPlanIntent())
+  const resumeHandled = useRef(false)
+  useEffect(() => {
+    // Grįžus iš Stripe (?checkout=...) netęsiama – tą atvejį tvarko aukščiau esantis efektas
+    if (loading || !user || resumeHandled.current || searchParams.get('checkout')) return
+    const plan = readPlanIntent(user)
+    if (!plan) return
+    resumeHandled.current = true
+    // Pamirštama prieš nukreipiant – kitaip atšaukus mokėjimą lankytojas būtų vėl siunčiamas į Stripe
+    clearPlanIntent(user)
+    if (isPremium) return
+    trackCheckoutResumed(plan)
+    toast.info(`Tęsiame: ${plan.name} planas – nukreipiame į mokėjimą…`)
+    void startCheckout(plan)
+  }, [loading, user, isPremium, searchParams, toast, startCheckout])
 
   const handleManageSubscription = async () => {
     const url = await openCustomerPortal()
@@ -151,7 +185,7 @@ export function Premium() {
 
         {/* Kainos – pirmiausia, kad nereikėtų slinkti iki mygtuko */}
         <div className="grid items-start gap-6 md:grid-cols-[1.15fr_1fr] md:gap-8 mb-10 sm:mb-14">
-          <PlanSelector plans={ACTIVE_PLANS} onSubscribe={handleSubscribe} />
+          <PlanSelector plans={ACTIVE_PLANS} initialPlanId={intentPlan?.id} onSubscribe={handleSubscribe} />
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}

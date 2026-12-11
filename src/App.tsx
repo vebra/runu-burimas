@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
@@ -13,6 +13,7 @@ import { PageTransition } from './components/common/PageTransition'
 import { IS_PRERENDER } from './lib/prerender'
 import { useAuth, AuthProvider } from './hooks/useAuth'
 import { PremiumProvider } from './hooks/usePremium'
+import { readPlanIntent } from './lib/planIntent'
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })))
@@ -132,8 +133,26 @@ function AnimatedRoutes() {
   )
 }
 
+/**
+ * Lankytojas, kuris prieš prisijungdamas pasirinko Premium planą, prisijungęs nuvedamas į Premium puslapį –
+ * ten mokėjimas tęsiamas. Reikalinga, nes el. pašto patvirtinimo nuoroda gali atverti bet kurį puslapį.
+ */
+function useResumePlanIntent(user: ReturnType<typeof useAuth>['user']) {
+  const navigate = useNavigate()
+  const { pathname, search } = useLocation()
+
+  useEffect(() => {
+    // Premium puslapis ketinimą panaudoja pats, prisijungimo puslapis nukreipia pats
+    if (!user || pathname === '/premium' || pathname === '/prisijungti') return
+    // Slaptažodžio atkūrimo nuoroda turi nuvesti į profilį, ne į mokėjimą
+    if (new URLSearchParams(search).get('type') === 'recovery') return
+    if (readPlanIntent(user)) navigate('/premium', { replace: true })
+  }, [user, pathname, search, navigate])
+}
+
 function AppContent() {
   const { user, signOut } = useAuth()
+  useResumePlanIntent(user)
 
   return (
     <div className="min-h-screen bg-gray-950 text-white flex flex-col relative">

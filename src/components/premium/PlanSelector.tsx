@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Crown, Loader2 } from 'lucide-react'
-import { DEFAULT_PLAN, formatEur, planSavingsPercent, pricePerMonth, type Plan } from '../../config/access'
+import { DEFAULT_PLAN, formatEur, planSavingsPercent, pricePerMonth, type Plan, type PlanId } from '../../config/access'
 
 interface PlanSelectorProps {
   plans: readonly Plan[]
+  /** Iš anksto parinktas planas (pvz. pasirinktas prieš prisijungimą); nenurodžius – populiariausias */
+  initialPlanId?: PlanId
   onSubscribe: (plan: Plan) => Promise<void>
 }
 
 /** Prenumeratos plano pasirinkimas: planų sąrašas ir vienas pirkimo mygtukas */
-export function PlanSelector({ plans, onSubscribe }: PlanSelectorProps) {
-  const [selectedId, setSelectedId] = useState(DEFAULT_PLAN?.id)
+export function PlanSelector({ plans, initialPlanId, onSubscribe }: PlanSelectorProps) {
+  const [selectedId, setSelectedId] = useState(initialPlanId ?? DEFAULT_PLAN?.id)
   const [loading, setLoading] = useState(false)
 
   const selected = plans.find((plan) => plan.id === selectedId) ?? plans[0]
