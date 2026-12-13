@@ -11,10 +11,18 @@ export function calculateBirthNumber(date: Date): number {
   return sum === 0 ? 1 : sum
 }
 
-// Savaitinė runa: gimimo pozicija + savaitės numeris
+/** Savaitės, kuriai priklauso data, pirmadienis (vidurdienis – kad vasaros laiko keitimas nepastumtų dienos) */
+function weekMonday(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7), 12)
+}
+
+// Savaitinė runa: gimimo pozicija + savaitės numeris.
+// Numeris skaičiuojamas pagal savaitės pirmadienį, todėl runa nesikeičia nuo pirmadienio iki sekmadienio –
+// tiek, kiek rodo `getWeekLabel` (anksčiau ji pasikeisdavo šeštadienį).
 export function getWeeklyRunePosition(birthPos: number, date: Date): number {
-  const startOfYear = new Date(date.getFullYear(), 0, 1)
-  const weekNumber = Math.ceil(((date.getTime() - startOfYear.getTime()) / 86400000 + startOfYear.getDay() + 1) / 7)
+  const monday = weekMonday(date)
+  const startOfYear = new Date(monday.getFullYear(), 0, 1)
+  const weekNumber = Math.ceil(((monday.getTime() - startOfYear.getTime()) / 86400000 + startOfYear.getDay() + 1) / 7)
   return ((birthPos + weekNumber) % 24) + 1
 }
 
@@ -87,9 +95,7 @@ export const LOCKED_FORECAST_TEXT =
 
 // Dabartinės savaitės intervalas, pvz. „gruodžio 1 – gruodžio 7"
 export function getWeekLabel(): string {
-  const now = new Date()
-  const monday = new Date(now)
-  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
+  const monday = weekMonday(new Date())
   const sunday = new Date(monday)
   sunday.setDate(monday.getDate() + 6)
   const fmt = (d: Date) => d.toLocaleDateString('lt-LT', { month: 'short', day: 'numeric' })

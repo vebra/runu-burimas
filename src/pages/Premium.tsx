@@ -65,7 +65,7 @@ export function Premium() {
       },
     },
   })
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const { isPremium, subscription, createCheckout, openCustomerPortal, verifySession, loading } = usePremium()
   const toast = useToast()
   const [searchParams] = useSearchParams()
@@ -74,11 +74,16 @@ export function Premium() {
   useEffect(() => { trackPremiumPageView() }, [])
 
   // Grįžus iš Stripe – patvirtiname mokėjimą ir aktyvuojame prenumeratą
+  const verifiedSession = useRef<string | null>(null)
   useEffect(() => {
     const checkoutStatus = searchParams.get('checkout')
     const sessionId = searchParams.get('session_id')
 
     if (checkoutStatus === 'success' && sessionId) {
+      // Grįžus iš Stripe puslapis kraunamas iš naujo: kol prisijungimo sesija neužkrauta, tikrinti negalima –
+      // kitaip sumokėjęs lankytojas pamatytų klaidą. Tas pats mokėjimas tikrinamas tik vieną kartą.
+      if (authLoading || verifiedSession.current === sessionId) return
+      verifiedSession.current = sessionId
       verifySession(sessionId).then((success) => {
         if (success) {
           trackPurchase(sessionId, readPendingPlan())
@@ -95,7 +100,7 @@ export function Premium() {
       toast.info('Mokėjimas atšauktas')
       navigate('/premium', { replace: true })
     }
-  }, [searchParams, toast, navigate, verifySession])
+  }, [searchParams, toast, navigate, verifySession, authLoading])
 
   /** Sukuria Stripe mokėjimo sesiją ir nukreipia į ją */
   const startCheckout = useCallback(async (plan: Plan) => {

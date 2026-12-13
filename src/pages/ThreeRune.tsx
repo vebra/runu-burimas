@@ -22,6 +22,7 @@ import { FREE_LIMITS } from '../config/access'
 import { FREE_PLAN_TEXT } from '../config/freePlanText'
 import { THREE_RUNE_LABELS, THREE_RUNE_POSITIONS, type ThreeRuneDraw } from '../utils/threeRune'
 import { addUsage, getUsage, LIFETIME } from '../utils/freeQuota'
+import { drawDistinct } from '../utils/drawRunes'
 
 export function ThreeRune() {
   useSEO({
@@ -41,7 +42,7 @@ export function ThreeRune() {
   })
   const { user } = useAuth()
   const { isPremium, loading: premiumLoading } = usePremium()
-  const { runes, loading: runesLoading, getRandomOrientation } = useRunes()
+  const { runes, loading: runesLoading } = useRunes()
   const { saveThreeRuneSpread, updateDivinationNotes } = useDivinations()
   const past = useDivinationCount('three_rune', !isPremium)
   const toast = useToast()
@@ -71,13 +72,8 @@ export function ThreeRune() {
 
     await new Promise(resolve => setTimeout(resolve, 1500))
 
-    const shuffled = [...runes].sort(() => Math.random() - 0.5)
-    setDrawnRunes(THREE_RUNE_POSITIONS.map((position, i) => ({
-      rune: shuffled[i],
-      orientation: getRandomOrientation(),
-      revealed: false,
-      position,
-    })))
+    const drawn = drawDistinct(runes, THREE_RUNE_POSITIONS.length)
+    setDrawnRunes(THREE_RUNE_POSITIONS.map((position, i) => ({ ...drawn[i], revealed: false, position })))
     setIsDrawing(false)
   }
 

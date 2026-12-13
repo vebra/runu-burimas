@@ -32,22 +32,11 @@ export function useRunes() {
     }
   }
 
-  const getRandomRune = (): Rune | null => {
-    if (runes.length === 0) return null
-    const randomIndex = Math.floor(Math.random() * runes.length)
-    return runes[randomIndex]
-  }
-
-  const getRandomOrientation = (): 'upright' | 'reversed' => {
-    return Math.random() > 0.5 ? 'upright' : 'reversed'
-  }
-
+  // Runos traukiamos bendromis funkcijomis iš utils/drawRunes.ts – ne čia
   return {
     runes,
     loading,
     error,
-    getRandomRune,
-    getRandomOrientation,
     refetch: fetchRunes,
   }
 }

@@ -29,6 +29,16 @@ export function randomOrientation(rune: Rune): Orientation {
   return rune.reversed_interpretation && Math.random() > 0.5 ? 'reversed' : 'upright'
 }
 
+/**
+ * Atsitiktinai ištraukia `count` skirtingų runų su visais jų duomenimis – bendras traukimas visiems būrimams.
+ * Jei runų mažiau nei prašoma, grąžina tiek, kiek yra.
+ */
+export function drawDistinct(runes: readonly Rune[], count: number): ResolvedDraw[] {
+  return shuffle(runes)
+    .slice(0, count)
+    .map((rune) => ({ rune, orientation: randomOrientation(rune) }))
+}
+
 /** Atsitiktinai ištraukia `count` skirtingų runų (be pasikartojimų), praleisdama jau panaudotas */
 export function pickRunes(runes: Rune[], count: number, excludeIds: string[] = []): StoredDraw[] {
   return shuffle(runes.filter((rune) => !excludeIds.includes(rune.id)))

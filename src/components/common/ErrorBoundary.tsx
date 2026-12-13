@@ -34,14 +34,20 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('Error caught by boundary:', error, errorInfo)
 
-    // Log error to Supabase
-    void supabase.from('error_logs').insert({
-      error_message: error.message,
-      error_stack: error.stack?.slice(0, 2000) || null,
-      component_stack: errorInfo.componentStack?.slice(0, 2000) || null,
-      url: window.location.href,
-      user_agent: navigator.userAgent,
-    })
+    // Klaida registruojama Supabase. Užklausa išsiunčiama tik iškvietus .then() – be jo įrašas nepasiektų serverio.
+    supabase
+      .from('error_logs')
+      .insert({
+        error_message: error.message,
+        error_stack: error.stack?.slice(0, 2000) || null,
+        component_stack: errorInfo.componentStack?.slice(0, 2000) || null,
+        url: window.location.href,
+        user_agent: navigator.userAgent,
+      })
+      .then(
+        () => undefined,
+        () => undefined
+      )
   }
 
   handleReload = () => {

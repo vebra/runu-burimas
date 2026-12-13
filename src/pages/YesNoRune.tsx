@@ -18,6 +18,7 @@ import { FREE_LIMITS } from '../config/access'
 import { FREE_PLAN_TEXT } from '../config/freePlanText'
 import { getAnswer, type Answer } from '../utils/yesNo'
 import { addUsage, getUsage, localWeekKey } from '../utils/freeQuota'
+import { drawDistinct } from '../utils/drawRunes'
 
 const USAGE_KEY = 'yes_no'
 
@@ -43,7 +44,7 @@ export function YesNoRune() {
       isPartOf: { '@type': 'WebApplication', name: 'Runų Būrimas' },
     },
   })
-  const { runes, loading: runesLoading, getRandomRune, getRandomOrientation } = useRunes()
+  const { runes, loading: runesLoading } = useRunes()
 
   const [question, setQuestion] = useState('')
   const [isDrawing, setIsDrawing] = useState(false)
@@ -65,10 +66,10 @@ export function YesNoRune() {
 
     await new Promise(resolve => setTimeout(resolve, 1500))
 
-    const rune = getRandomRune()
-    const orientation = getRandomOrientation()
+    const [draw] = drawDistinct(runes, 1)
 
-    if (rune) {
+    if (draw) {
+      const { rune, orientation } = draw
       const answer = getAnswer(rune, orientation)
       setResult({ rune, orientation, answer })
       trackYesNo(answer)

@@ -4,6 +4,7 @@ import { useRunes, useDivinations } from './useRunes'
 import { useToast } from './useToast'
 import { useAIInterpretation } from './useAIInterpretation'
 import { trackDivination } from '../lib/analytics'
+import { drawDistinct } from '../utils/drawRunes'
 import type { Rune } from '../types/database'
 
 export interface DrawnRune<P extends string = string> {
@@ -28,7 +29,7 @@ export function useSpread<P extends string>(config: SpreadConfig<P>) {
   const { positions, divinationType, drawDelay = 2000 } = config
 
   const { user } = useAuth()
-  const { runes, loading: runesLoading, getRandomOrientation } = useRunes()
+  const { runes, loading: runesLoading } = useRunes()
   const { saveDivination, updateDivinationNotes } = useDivinations()
   const toast = useToast()
 
@@ -104,7 +105,8 @@ export function useSpread<P extends string>(config: SpreadConfig<P>) {
   }, [divinationId, notes])
 
   const draw = useCallback(async () => {
-    if (!user || runes.length === 0 || !question.trim()) return
+    // Runų turi užtekti visoms pozicijoms (jei lentelė užsikrovė nepilna – būrimas nepradedamas)
+    if (!user || runes.length < positions.length || !question.trim()) return
 
     setIsDrawing(true)
     setRevealedPositions(new Set())
@@ -112,26 +114,9 @@ export function useSpread<P extends string>(config: SpreadConfig<P>) {
 
     await new Promise(resolve => setTimeout(resolve, drawDelay))
 
-    const drawn: DrawnRune<P>[] = []
-    const usedIndices = new Set<number>()
-
-    for (const position of positions) {
-      let runeIndex: number
-      do {
-        runeIndex = Math.floor(Math.random() * runes.length)
-      } while (usedIndices.has(runeIndex))
-
-      usedIndices.add(runeIndex)
-      drawn.push({
-        rune: runes[runeIndex],
-        position,
-        orientation: getRandomOrientation(),
-      })
-    }
-
-    setDrawnRunes(drawn)
+    const drawn = drawDistinct(runes, positions.length)
+    setDrawnRunes(positions.map((position, i) => ({ ...drawn[i], position })))
     setIsDrawing(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, runes, question, positions, drawDelay])
 
   const revealRune = useCallback((position: P) => {

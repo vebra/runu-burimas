@@ -12,6 +12,7 @@ import { AISection } from '../components/common/AISection'
 import { InstagramFollow } from '../components/common/InstagramFollow'
 import { DailyRuneNotes } from '../components/reading/DailyRuneNotes'
 import { loadDailyData, saveDailyData } from '../utils/freeQuota'
+import { drawDistinct } from '../utils/drawRunes'
 import { RuneCard } from '../components/common/RuneCard'
 import { RuneLoader } from '../components/common/RuneLoader'
 import { useSEO } from '../hooks/useSEO'
@@ -28,7 +29,7 @@ interface SavedDailyRune {
 
 export function DailyRune() {
   const { user } = useAuth()
-  const { runes, loading: runesLoading, getRandomRune, getRandomOrientation } = useRunes()
+  const { runes, loading: runesLoading } = useRunes()
   const { todayRune, loading: dailyLoading, fetchTodayRune, saveDailyRune, updateReflection, updateNotes } = useDailyRune()
 
   const [isDrawing, setIsDrawing] = useState(false)
@@ -48,7 +49,6 @@ export function DailyRune() {
       isPartOf: { '@type': 'WebApplication', name: 'Runų Būrimas' },
     },
   })
-
 
   useEffect(() => {
     if (user) {
@@ -77,10 +77,10 @@ export function DailyRune() {
 
     await new Promise(resolve => setTimeout(resolve, 1500))
 
-    const rune = getRandomRune()
-    const orient = getRandomOrientation()
+    const [draw] = drawDistinct(runes, 1)
 
-    if (rune) {
+    if (draw) {
+      const { rune, orientation: orient } = draw
       setDrawnRune(rune)
       setOrientation(orient)
       trackDailyRune(rune.name)

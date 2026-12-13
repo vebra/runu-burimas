@@ -41,6 +41,9 @@ const KuciosReading = lazy(() => import('./pages/KuciosReading').then(m => ({ de
 // Puslapių gidai (aprašymai ir DUK) – atskiras gabalas, kad jų tekstas nedidintų pradinio JS paketo
 const PageGuide = lazy(() => import('./components/common/PageGuide').then(m => ({ default: m.PageGuide })))
 
+// Naujo slaptažodžio langas – kraunamas tik atėjus slaptažodžio atkūrimo nuoroda
+const NewPasswordModal = lazy(() => import('./components/auth/NewPasswordModal').then(m => ({ default: m.NewPasswordModal })))
+
 // Magical loading fallback component
 function PageLoader() {
   return (
@@ -137,7 +140,7 @@ function AnimatedRoutes() {
  * Lankytojas, kuris prieš prisijungdamas pasirinko Premium planą, prisijungęs nuvedamas į Premium puslapį –
  * ten mokėjimas tęsiamas. Reikalinga, nes el. pašto patvirtinimo nuoroda gali atverti bet kurį puslapį.
  */
-function useResumePlanIntent(user: ReturnType<typeof useAuth>['user']) {
+function useResumePlanIntent(user: ReturnType<typeof useAuth>['user'], passwordRecovery: boolean) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
 
@@ -145,14 +148,14 @@ function useResumePlanIntent(user: ReturnType<typeof useAuth>['user']) {
     // Premium puslapis ketinimą panaudoja pats, prisijungimo puslapis nukreipia pats
     if (!user || pathname === '/premium' || pathname === '/prisijungti') return
     // Slaptažodžio atkūrimo nuoroda turi nuvesti į profilį, ne į mokėjimą
-    if (new URLSearchParams(search).get('type') === 'recovery') return
+    if (passwordRecovery || new URLSearchParams(search).get('type') === 'recovery') return
     if (readPlanIntent(user)) navigate('/premium', { replace: true })
-  }, [user, pathname, search, navigate])
+  }, [user, passwordRecovery, pathname, search, navigate])
 }
 
 function AppContent() {
-  const { user, signOut } = useAuth()
-  useResumePlanIntent(user)
+  const { user, signOut, passwordRecovery } = useAuth()
+  useResumePlanIntent(user, passwordRecovery)
 
   return (
     <div className="min-h-screen bg-gray-950 text-white flex flex-col relative">
@@ -179,6 +182,11 @@ function AppContent() {
             <SocialFollowPopup />
             <ChatWidget />
             <CookieConsent />
+            {passwordRecovery && user && (
+              <Suspense fallback={null}>
+                <NewPasswordModal />
+              </Suspense>
+            )}
           </>
         )}
       </div>

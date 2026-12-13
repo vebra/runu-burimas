@@ -168,7 +168,9 @@ export function useJournal(): UseJournalResult {
 
   const getMonthEntries = useCallback(async (userId: string, year: number, month: number): Promise<JournalEntry[]> => {
     const startDate = `${year}-${String(month).padStart(2, '0')}-01`
-    const endDate = `${year}-${String(month).padStart(2, '0')}-31`
+    // Tikroji paskutinė mėnesio diena – datą „02-31" duomenų bazė atmeta, ir kalendorius likdavo tuščias
+    const lastDay = new Date(year, month, 0).getDate()
+    const endDate = `${year}-${String(month).padStart(2, '0')}-${lastDay}`
 
     try {
       const { data, error: fetchError } = await supabase

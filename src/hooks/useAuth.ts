@@ -16,11 +16,26 @@ interface AuthContextValue extends AuthState {
   signOut: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
   resendConfirmation: (email: string) => Promise<void>
+  /** true, kai lankytojas atėjo slaptažodžio atkūrimo nuoroda ir dar turi įvesti naują slaptažodį */
+  passwordRecovery: boolean
+  /** Išsaugo naują prisijungusio vartotojo slaptažodį */
+  updatePassword: (password: string) => Promise<void>
+  dismissPasswordRecovery: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+/**
+ * Ar puslapis atidarytas slaptažodžio atkūrimo nuoroda (adrese yra `type=recovery`). Nustatoma iškart
+ * įkėlus modulį – Supabase prisijungimo duomenis iš adreso netrukus pašalina.
+ */
+const OPENED_FROM_RECOVERY_LINK =
+  !IS_PRERENDER &&
+  typeof window !== 'undefined' &&
+  [window.location.hash, window.location.search].some((part) => /[#?&]type=recovery(&|$)/.test(part))
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [passwordRecovery, setPasswordRecovery] = useState(OPENED_FROM_RECOVERY_LINK)
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     session: null,
@@ -39,7 +54,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Atkūrimo nuoroda vartotoją prijungia – apie tai, kad dar reikia naujo slaptažodžio, praneša šis įvykis
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
       setAuthState({
         user: session?.user ?? null,
         session,
@@ -87,6 +104,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error
   }, [])
 
+  const updatePassword = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw error
+    setPasswordRecovery(false)
+  }, [])
+
+  const dismissPasswordRecovery = useCallback(() => setPasswordRecovery(false), [])
+
   const value: AuthContextValue = {
     ...authState,
     signIn,
@@ -94,6 +119,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signOut,
     resetPassword,
     resendConfirmation,
+    passwordRecovery,
+    updatePassword,
+    dismissPasswordRecovery,
   }
 
   return createElement(AuthContext.Provider, { value }, children)
