@@ -21,7 +21,10 @@ export function PrivacyPolicy() {
 • **Prenumeratos informacija** – prenumeratos statusas ir galiojimo data
 
 **Mokėjimų duomenys:**
-Mokėjimus apdoroja **Stripe** – mes **nesaugome** jūsų kortelės numerio ar CVV kodo. Stripe yra PCI DSS sertifikuota platforma.`
+Mokėjimus apdoroja **Stripe** – mes **nesaugome** jūsų kortelės numerio ar CVV kodo. Stripe yra PCI DSS sertifikuota platforma.
+
+**Pagalbos pokalbis:**
+Žinutės, kurias parašote pagalbos asistentui svetainės kampe, perduodamos **OpenAI**, kad būtų parengtas atsakymas. Savo duomenų bazėje jų **nesaugome**. Kad pokalbiu nebūtų piktnaudžiaujama, skaičiuojame, kiek žinučių per valandą išsiunčiama: tam saugomas iš jūsų IP adreso sudarytas kodas (ne pats adresas) ir žinučių skaičius. Seni skaitikliai periodiškai ištrinami automatiškai.`
     },
     {
       icon: UserCheck,
@@ -111,7 +114,7 @@ Jei esate tėvas/motina ir manote, kad jūsų vaikas pateikė mums asmens duomen
             Privatumo Politika
           </h1>
           <p className="text-gray-400 text-base">
-            Paskutinį kartą atnaujinta: 2026 m. gruodžio 4 d.
+            Paskutinį kartą atnaujinta: 2026 m. gruodžio 13 d.
           </p>
         </motion.div>
 

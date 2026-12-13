@@ -29,3 +29,7 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Instagram paveikslėlių generatoriaus tarpiniai failai (sukuriami iš naujo paleidus build.py)
+instagram/_generatorius/html/
+__pycache__/
