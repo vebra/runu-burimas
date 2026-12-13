@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, Component, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, Sparkles, RotateCcw } from 'lucide-react'
-import { useChatSupport } from '../../hooks/useChatSupport'
+import { MAX_CHAT_MESSAGE_CHARS, useChatSupport } from '../../hooks/useChatSupport'
 
 const QUICK_ACTIONS = [
   { label: '💰 Kainos', message: 'Kokios yra prenumeratos kainos?' },
@@ -211,6 +211,7 @@ function ChatWidgetInner() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
+                  maxLength={MAX_CHAT_MESSAGE_CHARS}
                   placeholder="Rašykite žinutę..."
                   disabled={isLoading}
                   className="flex-1 bg-gray-800/60 border border-purple-500/20 rounded-xl

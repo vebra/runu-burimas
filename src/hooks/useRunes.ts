@@ -204,12 +204,15 @@ export function useDivinations() {
 
   const updateDivinationNotes = async (divinationId: string, notes: string) => {
     const sanitized = sanitizeNotes(notes)
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('divinations')
       .update({ notes: sanitized })
       .eq('id', divinationId)
+      .select('id')
 
     if (error) throw error
+    // Jei prieigos taisyklės keisti neleidžia, klaidos nėra – tiesiog nepakeičiama nė viena eilutė
+    if (!data || data.length === 0) throw new Error('Užrašai neišsaugoti')
   }
 
   return {

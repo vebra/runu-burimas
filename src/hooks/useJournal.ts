@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import type { JournalEntry } from '../types/database'
+import { monthRange } from '../utils/monthRange'
 
 interface UseJournalResult {
   entries: JournalEntry[]
@@ -167,10 +168,7 @@ export function useJournal(): UseJournalResult {
   }, [])
 
   const getMonthEntries = useCallback(async (userId: string, year: number, month: number): Promise<JournalEntry[]> => {
-    const startDate = `${year}-${String(month).padStart(2, '0')}-01`
-    // Tikroji paskutinė mėnesio diena – datą „02-31" duomenų bazė atmeta, ir kalendorius likdavo tuščias
-    const lastDay = new Date(year, month, 0).getDate()
-    const endDate = `${year}-${String(month).padStart(2, '0')}-${lastDay}`
+    const { start: startDate, end: endDate } = monthRange(year, month)
 
     try {
       const { data, error: fetchError } = await supabase

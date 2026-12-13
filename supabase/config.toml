@@ -1,0 +1,23 @@
+# Supabase projekto nustatymai Edge funkcijoms (naudoja `supabase functions deploy`).
+project_id = "yunouuqnafcfejoiivon"
+
+# Visos funkcijos prisijungimą tikrina pačios (supabase.auth.getUser), todėl Supabase JWT patikra išjungta –
+# taip, kaip nustatyta skydelyje. stripe-webhook kviečia Stripe, jis tikrinamas pagal Stripe parašą.
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.verify-session]
+verify_jwt = false
+
+[functions.create-portal]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.interpret-runes]
+verify_jwt = false
+
+# Pagalbos pokalbis veikia ir neprisijungusiems lankytojams
+[functions.chat-support]
+verify_jwt = false

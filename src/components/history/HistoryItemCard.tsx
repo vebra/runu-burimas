@@ -18,7 +18,8 @@ interface HistoryItemCardProps {
   isDeleting: boolean
   runes: Rune[]
   onToggle: () => void
-  onDelete: () => void
+  /** Nepaduodama nemokamam planui – duomenų bazė trinti leidžia tik Premium nariams */
+  onDelete?: () => void
 }
 
 /** Viena išskleidžiama istorijos eilutė su runomis, pastabomis ir trynimo mygtuku */
@@ -119,19 +120,21 @@ export function HistoryItemCard({
               )}
 
               {/* Delete button */}
-              <div className="mt-4 flex justify-end">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onDelete()
-                  }}
-                  disabled={isDeleting}
-                  className="flex items-center gap-2 text-red-400/70 hover:text-red-400 text-sm transition-colors disabled:opacity-50"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  {isDeleting ? 'Trinama...' : 'Ištrinti'}
-                </button>
-              </div>
+              {onDelete && (
+                <div className="mt-4 flex justify-end">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onDelete()
+                    }}
+                    disabled={isDeleting}
+                    className="flex items-center gap-2 text-red-400/70 hover:text-red-400 text-sm transition-colors disabled:opacity-50"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    {isDeleting ? 'Trinama...' : 'Ištrinti'}
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

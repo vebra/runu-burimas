@@ -1,8 +1,20 @@
--- Enable UUID extension
+-- =====================================================================
+-- RUNŲ BŪRIMAS – DUOMENŲ BAZĖS SCHEMA
+--
+-- Atitinka gyvą Supabase projektą (sutikrinta 2026-12-13) kartu su pataisymais iš
+-- 2026-12-13_notes_and_history.sql.
+--
+-- Nauja aplinka: Supabase → SQL Editor → paleisti šį failą, tada premium_security.sql
+-- (aktyvavimo kodai, redeem_activation_code ir delete_my_account funkcijos).
+--
+-- Keičiant bazę Supabase skydelyje, tą patį pakeitimą įrašykite ir čia – kitaip iš šių failų
+-- bazės atkurti nebepavyks.
+-- =====================================================================
+
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ================================
--- RUNOS LENTELĖ
+-- RUNOS (viešas katalogas, 24 eilutės)
 -- ================================
 CREATE TABLE runes (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -59,13 +71,131 @@ CREATE TABLE user_favorite_runes (
 );
 
 -- ================================
--- ROW LEVEL SECURITY
+-- DIENORAŠTIS (vienas įrašas per dieną)
 -- ================================
+CREATE TABLE journal_entries (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  date DATE NOT NULL,
+  content TEXT NOT NULL,
+  mood VARCHAR(10),
+  rune_id UUID REFERENCES runes(id),
+  rune_name VARCHAR(50),
+  rune_symbol VARCHAR(10),
+  tags TEXT[],
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(user_id, date)
+);
+
+CREATE INDEX idx_journal_entries_user_date ON journal_entries (user_id, date DESC);
+
+-- ================================
+-- PRENUMERATOS
+-- Rašo tik serveris: Edge funkcijos (create-checkout, verify-session, stripe-webhook) su service_role raktu
+-- ir Postgres funkcija redeem_activation_code. Naršyklė gali tik skaityti savo eilutę.
+-- ================================
+CREATE TABLE subscriptions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  stripe_customer_id TEXT UNIQUE,
+  stripe_subscription_id TEXT UNIQUE,
+  status TEXT NOT NULL DEFAULT 'inactive',        -- active | inactive | past_due | canceled
+  price_id TEXT,                                   -- Stripe kainos ID (žr. PLANS src/config/access.ts)
+  plan_type TEXT,                                  -- monthly | yearly (Stripe) arba admin | promo (aktyvavimo kodas)
+  current_period_start TIMESTAMPTZ,
+  current_period_end TIMESTAMPTZ,
+  cancel_at_period_end BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Viena prenumerata vienam vartotojui – Edge funkcijos daro upsert pagal user_id
+CREATE UNIQUE INDEX idx_subscriptions_user_id ON subscriptions (user_id);
+CREATE INDEX idx_subscriptions_status ON subscriptions (status);
+CREATE INDEX idx_subscriptions_stripe_customer ON subscriptions (stripe_customer_id);
+
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER update_subscriptions_updated_at
+  BEFORE UPDATE ON subscriptions
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ================================
+-- KLAIDŲ ŽURNALAS (rašo svetainė: src/main.tsx ir ErrorBoundary)
+-- ================================
+CREATE TABLE error_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  error_message TEXT NOT NULL,
+  error_stack TEXT,
+  component_stack TEXT,
+  url TEXT,
+  user_agent TEXT,
+  -- Svetainė šio stulpelio nepildo. Jei kada pildys – reikės ON DELETE SET NULL, kitaip neišsitrins paskyra.
+  user_id UUID REFERENCES auth.users(id),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- ================================
+-- KONTAKTŲ FORMOS ŽINUTĖS (svetainė šiuo metu nenaudoja)
+-- ================================
+CREATE TABLE contact_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  message TEXT NOT NULL,
+  user_id UUID REFERENCES auth.users(id),
+  read BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- ================================
+-- ROW LEVEL SECURITY – įjungta visoms lentelėms
+-- ================================
+ALTER TABLE runes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE daily_runes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE divinations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_favorite_runes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE journal_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE error_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE contact_messages ENABLE ROW LEVEL SECURITY;
 
--- Daily Runes Policies
+-- Ar prisijungęs vartotojas turi galiojančią Premium narystę (ta pati taisyklė kaip usePremium.ts ir interpret-runes)
+CREATE OR REPLACE FUNCTION is_premium()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.subscriptions s
+    WHERE s.user_id = auth.uid()
+      AND s.status = 'active'
+      AND (coalesce(s.plan_type, '') NOT IN ('admin', 'promo')
+           OR s.current_period_end IS NULL
+           OR s.current_period_end > now())
+  );
+$$;
+
+REVOKE ALL ON FUNCTION is_premium() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION is_premium() TO authenticated;
+
+-- Runos: skaityti gali visi, keisti – tik per skydelį
+CREATE POLICY "Anyone can read runes"
+  ON runes FOR SELECT
+  USING (true);
+
+-- Kasdienės runos
 CREATE POLICY "Users view own daily runes"
   ON daily_runes FOR SELECT
   USING (auth.uid() = user_id);
@@ -78,7 +208,12 @@ CREATE POLICY "Users update own daily runes"
   ON daily_runes FOR UPDATE
   USING (auth.uid() = user_id);
 
--- Divinations Policies
+-- Istorijos įrašų trynimas – Premium funkcija
+CREATE POLICY "Premium users delete own daily runes"
+  ON daily_runes FOR DELETE
+  USING (auth.uid() = user_id AND is_premium());
+
+-- Būrimai
 CREATE POLICY "Users view own divinations"
   ON divinations FOR SELECT
   USING (auth.uid() = user_id);
@@ -87,7 +222,21 @@ CREATE POLICY "Users insert own divinations"
   ON divinations FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
--- Favorites Policies
+-- Keisti galima tik užrašus: jei vartotojas galėtų pakeisti būrimo tipą ar ištrinti įrašą,
+-- nemokamo plano riba (skaičiuojama iš šios lentelės, žr. useDivinationCount.ts) nebegaliotų
+CREATE POLICY "Users update own divination notes"
+  ON divinations FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+REVOKE UPDATE ON divinations FROM anon, authenticated;
+GRANT UPDATE (notes) ON divinations TO authenticated;
+
+CREATE POLICY "Premium users delete own divinations"
+  ON divinations FOR DELETE
+  USING (auth.uid() = user_id AND is_premium());
+
+-- Mėgstamos runos
 CREATE POLICY "Users view own favorites"
   ON user_favorite_runes FOR SELECT
   USING (auth.uid() = user_id);
@@ -100,10 +249,91 @@ CREATE POLICY "Users delete own favorites"
   ON user_favorite_runes FOR DELETE
   USING (auth.uid() = user_id);
 
--- Public Read for Runes
-CREATE POLICY "Anyone can read runes"
-  ON runes FOR SELECT
-  USING (true);
+-- Dienoraštis
+CREATE POLICY "Users view own journal entries"
+  ON journal_entries FOR SELECT
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users insert own journal entries"
+  ON journal_entries FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users update own journal entries"
+  ON journal_entries FOR UPDATE
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users delete own journal entries"
+  ON journal_entries FOR DELETE
+  USING (auth.uid() = user_id);
+
+-- Prenumeratos: tik skaityti savo (tą patį pakartoja premium_security.sql)
+CREATE POLICY "Users view own subscription"
+  ON subscriptions FOR SELECT
+  USING (auth.uid() = user_id);
+
+REVOKE INSERT, UPDATE, DELETE ON subscriptions FROM anon, authenticated;
+
+-- Klaidų žurnalas ir kontaktų žinutės: įrašyti gali visi, skaityti – tik savininkas.
+-- Gyvoje bazėje vietoje ADMIN_EMAIL įrašytas savininko el. paštas; čia jo nėra, nes repozitorija vieša.
+CREATE POLICY "Anyone can insert error logs"
+  ON error_logs FOR INSERT
+  WITH CHECK (true);
+
+CREATE POLICY "Only admins can read error logs"
+  ON error_logs FOR SELECT
+  USING (auth.uid() IN (SELECT id FROM auth.users WHERE email = 'ADMIN_EMAIL'));
+
+CREATE POLICY "Anyone can insert contact messages"
+  ON contact_messages FOR INSERT
+  WITH CHECK (true);
+
+CREATE POLICY "Only admin can read contact messages"
+  ON contact_messages FOR SELECT
+  USING (auth.uid() IN (SELECT id FROM auth.users WHERE email = 'ADMIN_EMAIL'));
+
+-- ================================
+-- PAGALBOS POKALBIO UŽKLAUSŲ RIBA (naudoja Edge funkcija chat-support)
+-- Skaitiklis vienai valandai: lankytojui (IP adreso HMAC, ne pats adresas) ir visiems kartu ('global').
+-- RLS be taisyklių – lentelę pasiekia tik serveris.
+-- ================================
+CREATE TABLE chat_rate_limits (
+  bucket text NOT NULL,
+  window_start timestamptz NOT NULL,
+  hits integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (bucket, window_start)
+);
+
+ALTER TABLE chat_rate_limits ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON chat_rate_limits FROM anon, authenticated;
+
+-- Priskaičiuoja vieną užklausą šios valandos skaitikliui ir grąžina, ar riba dar neviršyta
+CREATE OR REPLACE FUNCTION public.chat_rate_limit_hit(p_bucket text, p_limit integer)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_window timestamptz := date_trunc('hour', now());
+  v_hits integer;
+BEGIN
+  INSERT INTO public.chat_rate_limits AS r (bucket, window_start, hits)
+  VALUES (p_bucket, v_window, 1)
+  ON CONFLICT (bucket, window_start) DO UPDATE SET hits = r.hits + 1
+  RETURNING r.hits INTO v_hits;
+
+  -- Senų valandų skaitikliai išvalomi retkarčiais, kad lentelė neaugtų
+  IF random() < 0.02 THEN
+    DELETE FROM public.chat_rate_limits WHERE window_start < now() - interval '1 day';
+  END IF;
+
+  RETURN v_hits <= p_limit;
+END;
+$$;
+
+-- Kviesti gali tik serveris: kitaip bet kas galėtų išnaudoti bendrą ribą ir išjungti pokalbį visiems
+REVOKE ALL ON FUNCTION public.chat_rate_limit_hit(text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.chat_rate_limit_hit(text, integer) TO service_role;
 
 -- ================================
 -- ĮKELTI RUNAS

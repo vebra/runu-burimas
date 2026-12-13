@@ -19,6 +19,22 @@ interface UseChatSupportReturn {
   clearMessages: () => void
 }
 
+/** Ilgiausia žinutė, kurią priima serveris (MAX_MESSAGE_CHARS funkcijoje chat-support) */
+export const MAX_CHAT_MESSAGE_CHARS = 1000
+
+/** Iš klaidos atsakymo paima serverio tekstą lankytojui, jei toks yra */
+async function readErrorReply(error: unknown): Promise<string | null> {
+  const response = (error as { context?: unknown } | null)?.context
+  if (!(response instanceof Response)) return null
+  try {
+    const body: unknown = await response.json()
+    const reply = (body as { reply?: unknown } | null)?.reply
+    return typeof reply === 'string' && reply ? reply : null
+  } catch {
+    return null
+  }
+}
+
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
@@ -27,7 +43,7 @@ const WELCOME_MESSAGE: ChatMessage = {
 }
 
 export function useChatSupport(): UseChatSupportReturn {
-  const { user, session } = useAuth()
+  const { session } = useAuth()
   const { isPremium } = usePremium()
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE])
   const [isLoading, setIsLoading] = useState(false)
@@ -74,17 +90,25 @@ export function useChatSupport(): UseChatSupportReturn {
           message: content.trim(),
           history,
           language,
-          context: {
-            isPremium,
-            email: user?.email,
-          },
+          context: { isPremium },
         },
         headers: session?.access_token
           ? { Authorization: `Bearer ${session.access_token}` }
           : undefined,
       })
 
-      if (error) throw error
+      if (error) {
+        // Kai serveris atmeta užklausą (per ilga žinutė, per daug žinučių), jis atsiunčia paaiškinimą lankytojui
+        const serverReply = await readErrorReply(error)
+        if (!serverReply) throw error
+        setMessages(prev => [...prev, {
+          id: `error-${Date.now()}`,
+          role: 'assistant',
+          content: serverReply,
+          timestamp: new Date(),
+        }])
+        return
+      }
 
       const assistantMessage: ChatMessage = {
         id: `assistant-${Date.now()}`,
@@ -109,7 +133,7 @@ export function useChatSupport(): UseChatSupportReturn {
     } finally {
       setIsLoading(false)
     }
-  }, [messages, isLoading, detectLanguage, isPremium, user, session])
+  }, [messages, isLoading, detectLanguage, isPremium, session])
 
   const clearMessages = useCallback(() => {
     setMessages([WELCOME_MESSAGE])

@@ -87,8 +87,10 @@ export function ReadingHistory() {
     setDeleting(id)
     try {
       const table = item.type === 'divination' ? 'divinations' : 'daily_runes'
-      const { error } = await supabase.from(table).delete().eq('id', id)
+      const { data, error } = await supabase.from(table).delete().eq('id', id).select('id')
       if (error) throw error
+      // Jei prieigos taisyklės trinti neleidžia, klaidos nėra – tiesiog neištrinama nė viena eilutė
+      if (!data || data.length === 0) throw new Error('Įrašas neištrintas')
       setHistory(prev => prev.filter(h => {
         const hId = h.type === 'divination' ? h.data.id : h.data.id
         return hId !== id
@@ -220,7 +222,7 @@ export function ReadingHistory() {
                     isDeleting={deleting === id}
                     runes={runes}
                     onToggle={() => setExpandedId(isExpanded ? null : id)}
-                    onDelete={() => handleDelete(item)}
+                    onDelete={isPremium ? () => handleDelete(item) : undefined}
                   />
                 )
               })}
