@@ -19,6 +19,7 @@ const footerColumns = [
     title: 'Daugiau',
     links: [
       { to: '/biblioteka', label: 'Runų Biblioteka' },
+      { to: '/runu-skaitymo-gidas', label: 'Runų Skaitymo Gidas' },
       { to: '/konverteris', label: 'Runų Konverteris' },
       { to: '/dienorastis', label: 'Dienoraštis' },
       { to: '/kuciu-burimas', label: 'Kūčių Būrimas' },

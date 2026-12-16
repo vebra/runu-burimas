@@ -35,6 +35,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   { path: '/trys-runos', listed: true, label: 'Trijų runų būrimas', group: 'Būrimai', changefreq: 'weekly', priority: 0.9 },
   { path: '/taip-ne', listed: true, label: 'Taip arba Ne būrimas', group: 'Būrimai', changefreq: 'weekly', priority: 0.8 },
   { path: '/biblioteka', listed: true, label: 'Runų biblioteka (24 runų reikšmės)', group: 'Žinios ir įrankiai', changefreq: 'monthly', priority: 0.9 },
+  { path: '/runu-skaitymo-gidas', listed: true, label: 'Runų skaitymo gidas pradedantiesiems', group: 'Žinios ir įrankiai', changefreq: 'monthly', priority: 0.9 },
   { path: '/horoskopas', listed: true, label: 'Runų horoskopas ir gimimo runa', group: 'Žinios ir įrankiai', changefreq: 'weekly', priority: 0.8 },
   { path: '/konverteris', listed: true, label: 'Runų konverteris (tekstas runomis)', group: 'Žinios ir įrankiai', changefreq: 'monthly', priority: 0.7 },
   { path: '/metu-runos', listed: true, label: '12 runų metams', group: 'Būrimai', changefreq: 'monthly', priority: 0.9 },

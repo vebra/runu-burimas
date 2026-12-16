@@ -14,6 +14,7 @@ export const navLinks: NavLink[] = [
   { path: '/horoskopas', label: 'Horoskopas', icon: '🔮' },
   { path: '/dienorastis', label: 'Dienoraštis', icon: '📖' },
   { path: '/biblioteka', label: 'Biblioteka', icon: '📚' },
+  { path: '/runu-skaitymo-gidas', label: 'Gidas', icon: '🧭' },
   { path: '/konverteris', label: 'Konverteris', icon: '🔄' },
 ]
 

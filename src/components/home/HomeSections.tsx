@@ -45,6 +45,7 @@ const OFFERINGS = [
   { rune: 'ᚱ', name: 'Runų horoskopas', text: 'sužinokite savo gimimo runą', to: '/horoskopas' },
   { rune: 'ᛗ', name: 'Dienoraštis', text: 'sekite savo dvasinę kelionę', to: '/dienorastis' },
   { rune: 'ᛟ', name: 'Biblioteka', text: 'išmokite visas 24 Elder Futhark runas', to: '/biblioteka' },
+  { rune: 'ᚨ', name: 'Runų skaitymo gidas', text: 'nemokamas gidas pradedantiesiems: nuo klausimo iki trijų runų būrimo', to: '/runu-skaitymo-gidas' },
 ]
 
 export function AboutSection() {

@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import type { Rune } from '../../types/database'
 import { RUNE_SLUGS, runeCardBase } from '../../utils/runeCards'
@@ -16,6 +18,16 @@ function Fact({ label, children }: { label: string; children: string }) {
  * Naudojami <details>: tekstas yra puslapio HTML (jį randa paieška ir AI robotai), o ekrane sąrašas lieka trumpas.
  */
 export function RuneMeanings({ runes }: { runes: Rune[] }) {
+  const { hash } = useLocation()
+
+  // Nuoroda į konkrečią runą (/biblioteka#fehu): jos aprašymas išskleidžiamas ir parodomas ekrane
+  useEffect(() => {
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+    if (!(target instanceof HTMLDetailsElement)) return
+    target.open = true
+    target.scrollIntoView({ block: 'start' })
+  }, [hash, runes.length])
+
   if (runes.length === 0) return null
 
   return (

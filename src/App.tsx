@@ -37,6 +37,7 @@ const RuneHoroscope = lazy(() => import('./pages/RuneHoroscope').then(m => ({ de
 const RuneJournal = lazy(() => import('./pages/RuneJournal').then(m => ({ default: m.RuneJournal })))
 const YearRunes = lazy(() => import('./pages/YearRunes').then(m => ({ default: m.YearRunes })))
 const KuciosReading = lazy(() => import('./pages/KuciosReading').then(m => ({ default: m.KuciosReading })))
+const ReadingGuide = lazy(() => import('./pages/ReadingGuide').then(m => ({ default: m.ReadingGuide })))
 
 // Puslapių gidai (aprašymai ir DUK) – atskiras gabalas, kad jų tekstas nedidintų pradinio JS paketo
 const PageGuide = lazy(() => import('./components/common/PageGuide').then(m => ({ default: m.PageGuide })))
@@ -130,6 +131,7 @@ function AnimatedRoutes() {
         <Route path="/dienorastis" element={page(<RuneJournal />)} />
         <Route path="/metu-runos" element={page(<YearRunes />)} />
         <Route path="/kuciu-burimas" element={page(<KuciosReading />)} />
+        <Route path="/runu-skaitymo-gidas" element={page(<ReadingGuide />)} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>

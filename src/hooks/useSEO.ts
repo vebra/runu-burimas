@@ -185,6 +185,7 @@ const PATH_LABELS: Record<string, string> = {
   '/meiles-skaitymas': 'Meilės Būrimas',
   '/taip-ne': 'Taip/Ne Būrimas',
   '/biblioteka': 'Runų Biblioteka',
+  '/runu-skaitymo-gidas': 'Runų Skaitymo Gidas',
   '/konverteris': 'Runų Konverteris',
   '/premium': 'Premium',
   '/horoskopas': 'Runų Horoskopas',

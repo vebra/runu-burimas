@@ -233,9 +233,13 @@ function guideMarkdown(guide) {
     lines.push(`### ${section.heading}`, '')
     for (const paragraph of section.paragraphs ?? []) lines.push(paragraph, '')
     if (section.items) {
-      section.items.forEach((item, index) => lines.push(`${section.ordered ? `${index + 1}.` : '-'} **${item.term}** – ${item.text}`))
+      section.items.forEach((item, index) => {
+        const term = item.to ? `[${item.term}](${BASE_URL}${item.to})` : item.term
+        lines.push(`${section.ordered ? `${index + 1}.` : '-'} **${term}** – ${item.text}`)
+      })
       lines.push('')
     }
+    for (const paragraph of section.closing ?? []) lines.push(paragraph, '')
   }
   if (guide.faq.length > 0) {
     lines.push('### Dažni klausimai', '')

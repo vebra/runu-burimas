@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -102,6 +103,12 @@ export function RuneLibrary() {
           <p className="text-gray-400 text-lg">
             24 Elder Futhark runos • Paspausk ant runos, kad atskleistum
           </p>
+          <Link
+            to="/runu-skaitymo-gidas"
+            className="text-base font-medium text-amber-300 underline decoration-amber-500/50 underline-offset-4 transition-colors hover:text-amber-200"
+          >
+            Pirmą kartą? Skaitykite nemokamą runų skaitymo gidą
+          </Link>
         </motion.div>
 
         {/* Apie runas */}
