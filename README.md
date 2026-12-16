@@ -117,7 +117,7 @@ Testai paleidžiami ir `npm run build` metu – nepraėjus bent vienam, svetain�
 
 | Funkcija | Paskirtis |
 |---|---|
-| `create-checkout` | Sukuria Stripe apmokėjimo sesiją pasirinktam planui |
+| `create-checkout` | Sukuria Stripe apmokėjimo sesiją pasirinktam planui; priima tik `PLANS` sąrašo kainas |
 | `stripe-webhook` | Gauna Stripe pranešimus ir atnaujina `subscriptions` lentelę – pagrindinis Premium šaltinis |
 | `verify-session` | Grįžus iš Stripe patikrina sesiją ir aktyvuoja Premium (atsarginis kelias, jei pranešimas vėluoja) |
 | `create-portal` | Atidaro Stripe prenumeratos valdymo puslapį |
@@ -189,6 +189,10 @@ Premium palyginimo lentelė ir naudojimo sąlygos.
 Prenumeratos planai aprašyti tame pačiame faile, `PLANS` sąraše. Kiekvieno plano kaina turi sutapti
 su Stripe kaina, kurios ID įrašytas šalia. Keičiant kainą, Stripe paskyroje sukuriama nauja kaina ir
 `PLANS` sąraše kartu pakeičiama suma bei ID. Planas be Stripe kainos ID svetainėje nerodomas.
+
+**Naują kainos ID reikia įrašyti dviejose vietose:** `PLANS` sąraše ir Edge funkcijos `create-checkout`
+sąraše `ALLOWED_PRICE_IDS`, o funkciją iš naujo įdiegti Supabase. Funkcija atmeta kainas, kurių jos sąraše nėra,
+tad pamiršus antrą vietą planas nebus parduodamas. Kad sąrašai sutampa, tikrina testas – nesutapus `build` sustoja.
 
 Ribos tikrinamos naršyklėje – jos skirtos nukreipti lankytoją į Premium, o ne apsaugoti duomenis.
 Tai, kas kainuoja pinigus (AI interpretacijos), turi tikrinti Premium būseną serveryje, Edge funkcijoje.

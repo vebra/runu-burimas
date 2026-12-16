@@ -23,6 +23,9 @@ export function PrivacyPolicy() {
 **Mokėjimų duomenys:**
 Mokėjimus apdoroja **Stripe** – mes **nesaugome** jūsų kortelės numerio ar CVV kodo. Stripe yra PCI DSS sertifikuota platforma.
 
+**AI interpretacijos:**
+Kai paprašote AI interpretacijos, jūsų užduotas klausimas, būrimo rūšis ir iškritusios runos perduodami **OpenAI**, kad būtų parengtas tekstas. Jūsų el. pašto adreso ir kitų paskyros duomenų OpenAI **negauna**.
+
 **Pagalbos pokalbis:**
 Žinutės, kurias parašote pagalbos asistentui svetainės kampe, perduodamos **OpenAI**, kad būtų parengtas atsakymas. Savo duomenų bazėje jų **nesaugome**. Kad pokalbiu nebūtų piktnaudžiaujama, skaičiuojame, kiek žinučių per valandą išsiunčiama: tam saugomas iš jūsų IP adreso sudarytas kodas (ne pats adresas) ir žinučių skaičius. Seni skaitikliai periodiškai ištrinami automatiškai.`
     },

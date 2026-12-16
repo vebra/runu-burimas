@@ -13,6 +13,7 @@ import {
 } from './access'
 import { FREE_PLAN_TEXT } from './freePlanText'
 import { pluralLt } from '../utils/plural'
+import checkoutSource from '../../supabase/functions/create-checkout/index.ts?raw'
 
 const plan = (id: string) => PLANS.find((p) => p.id === id)!
 
@@ -71,6 +72,13 @@ describe('prenumeratos planai', () => {
     expect(new Set(PLANS.map((p) => p.id)).size).toBe(PLANS.length)
     // Du planai su tuo pačiu Stripe ID reikštų, kad svetainė rodo vieną kainą, o nuskaičiuojama kita
     expect(new Set(PLANS.map((p) => p.stripePriceId)).size).toBe(PLANS.length)
+  })
+
+  it('apmokėjimo funkcija leidžia lygiai tas pačias Stripe kainas', () => {
+    // create-checkout atmeta kainas, kurių nėra jos sąraše: pridėjus ar pakeitus planą čia,
+    // tą patį ID reikia įrašyti funkcijoje ir ją iš naujo įdiegti Supabase – kitaip planas nebus parduodamas
+    const allowedInFunction = [...new Set(checkoutSource.match(/price_[A-Za-z0-9]+/g) ?? [])].sort()
+    expect(allowedInFunction).toEqual(PLANS.map((p) => p.stripePriceId).sort())
   })
 
   it('ilgesnis planas per mėnesį kainuoja mažiau', () => {

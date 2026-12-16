@@ -7,12 +7,40 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Apmokėti galima tik svetainėje rodomų planų kainomis – sąrašas turi sutapti su PLANS faile
+// src/config/access.ts (tai tikrina testas src/config/access.test.ts). Be šio sąrašo Premium
+// būtų galima nusipirkti bet kuria kita Stripe paskyros kaina, pvz. sena pigesne.
+const ALLOWED_PRICE_IDS = new Set([
+  "price_1UizDGCrkUOUgzqjgR8XlUoL", // savaitinis
+  "price_1UizBYCrkUOUgzqj3EabdhWQ", // mėnesinis
+  "price_1UizEJCrkUOUgzqjlMgS611U", // 3 mėnesių
+  "price_1UizFHCrkUOUgzqjISkybcxD", // 6 mėnesių
+  "price_1SxB8UCrkUOUgzqjLVUKgcEs", // metinis
+]);
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
+    // Kaina patikrinama pirmiausia – dar prieš kreipiantis į Stripe ar duomenų bazę
+    const body = await req.json();
+    const { priceId } = body;
+
+    if (!priceId) {
+      return new Response(
+        JSON.stringify({ error: "Missing priceId" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    if (typeof priceId !== "string" || !ALLOWED_PRICE_IDS.has(priceId)) {
+      return new Response(
+        JSON.stringify({ error: "Unknown priceId" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -45,16 +73,6 @@ Deno.serve(async (req: Request) => {
       return new Response(
         JSON.stringify({ error: "Invalid user", details: userError?.message }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const body = await req.json();
-    const { priceId } = body;
-
-    if (!priceId) {
-      return new Response(
-        JSON.stringify({ error: "Missing priceId" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
