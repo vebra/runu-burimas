@@ -23,9 +23,11 @@ export function CookieConsent() {
   }, [])
 
   const choose = (consent: Consent) => {
+    // Jei lankytojas buvo atsisakęs, šio puslapio peržiūra galėjo būti išsiųsta dar iki atsisakymo – tada siunčiame iš naujo
+    const wasRejected = getConsent() === 'rejected'
     setConsent(consent)
-    // Sutikus – užfiksuojame dabartinio puslapio peržiūrą (iki tol analitika nebuvo įkelta)
-    if (consent === 'accepted') trackPageView(window.location.pathname, document.title, true)
+    // Sutikus – užfiksuojame dabartinio puslapio peržiūrą (iki tol analitika ar pikselis nebuvo įkelti)
+    if (consent === 'accepted') trackPageView(window.location.pathname, document.title, wasRejected)
     setVisible(false)
   }
 
@@ -66,7 +68,8 @@ export function CookieConsent() {
 
             <p className="text-gray-300 text-sm leading-relaxed mb-5">
               Būtinieji slapukai reikalingi prisijungimui ir jūsų nustatymams. Jums sutikus, taip pat
-              naudosime Google Analytics lankomumo statistikai.{' '}
+              naudosime Google Analytics lankomumo statistikai ir Meta (Facebook) pikselį reklamai
+              matuoti bei pritaikyti.{' '}
               <Link to="/privatumo-politika" className="text-amber-300 underline underline-offset-4 hover:text-amber-200">
                 Plačiau
               </Link>

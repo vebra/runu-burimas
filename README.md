@@ -85,8 +85,9 @@ src/
 ├── hooks/             # useAuth, useRunes, usePremium, useSEO, useIsMobile, useToast...
 ├── lib/
 │   ├── supabase.ts    # Supabase klientas
-│   ├── consent.ts     # Slapukų sutikimas ir Google Analytics įkėlimas
-│   └── analytics.ts   # Analitikos įvykiai
+│   ├── consent.ts     # Slapukų sutikimas, Google Analytics ir Meta pikselio įkėlimas
+│   ├── metaPixel.ts   # Meta (Facebook) pikselis – ID ir įvykių siuntimas
+│   └── analytics.ts   # Lankytojo eigos įvykiai (į Google Analytics ir Meta)
 ├── pages/             # Visi puslapiai
 ├── entry-server.tsx   # Statinio HTML generatoriaus įėjimo taškas ir maršrutų sąrašas
 ├── types/             # TypeScript tipai

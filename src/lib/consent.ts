@@ -1,10 +1,15 @@
 /**
- * Slapukų sutikimas ir Google Analytics įkėlimas.
- * Analitika įkeliama TIK lankytojui sutikus (BDAR / ePrivatumo reikalavimas).
+ * Slapukų sutikimas ir Google Analytics bei Meta pikselio įkėlimas.
+ * Abu įkeliami TIK lankytojui sutikus (BDAR / ePrivatumo reikalavimas).
  */
 
+import { disableMetaPixel, enableMetaPixel } from './metaPixel'
+
 const GA_ID = 'G-LPHLFFN5CH'
-const CONSENT_KEY = 'rune-app-cookie-consent'
+/** Sutikimas, apimantis ir Google Analytics, ir Meta pikselį */
+const CONSENT_KEY = 'rune-app-cookie-consent-v2'
+/** Senasis sutikimas, duotas dar tik dėl Google Analytics – Meta pikseliui jo nepakanka */
+const LEGACY_CONSENT_KEY = 'rune-app-cookie-consent'
 
 /** Įvykis, kuriuo iš bet kurios vietos (pvz. poraštės) vėl atidaromas slapukų langas */
 export const OPEN_COOKIE_SETTINGS_EVENT = 'rune-open-cookie-settings'
@@ -19,13 +24,23 @@ declare global {
 
 let analyticsLoaded = false
 
-export function getConsent(): Consent | null {
+function readChoice(key: string): Consent | null {
   try {
-    const value = localStorage.getItem(CONSENT_KEY)
+    const value = localStorage.getItem(key)
     return value === 'accepted' || value === 'rejected' ? value : null
   } catch {
     return null
   }
+}
+
+/**
+ * Lankytojo pasirinkimas; `null` – dar reikia paklausti. Anksčiau atsisakiusių iš naujo neklausiame,
+ * o sutikusių tik dėl Google Analytics – klausiame, nes sutikimas dabar apima ir Meta pikselį.
+ */
+export function getConsent(): Consent | null {
+  const current = readChoice(CONSENT_KEY)
+  if (current) return current
+  return readChoice(LEGACY_CONSENT_KEY) === 'rejected' ? 'rejected' : null
 }
 
 /** Įkelia Google Analytics (vieną kartą). Kviečiama tik esant sutikimui. */
@@ -62,16 +77,22 @@ export function enableAnalytics() {
   document.head.appendChild(script)
 }
 
-/** Sustabdo analitiką ir pašalina jos slapukus (kai lankytojas atšaukia sutikimą) */
+/** Sustabdo analitiką bei pikselį ir pašalina jų slapukus (kai lankytojas atšaukia sutikimą) */
 function disableAnalytics() {
+  disableMetaPixel()
   const disableFlags = window as unknown as Record<string, boolean>
   disableFlags[`ga-disable-${GA_ID}`] = true
 
+  // _ga… – Google Analytics, _fbp ir _fbc – Meta pikselio slapukai
+  deleteCookies(['_ga', '_fbp', '_fbc'])
+}
+
+function deleteCookies(prefixes: string[]) {
   const host = location.hostname
   const domains = [host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`]
   for (const cookie of document.cookie.split(';')) {
     const name = cookie.split('=')[0].trim()
-    if (!name.startsWith('_ga')) continue
+    if (!prefixes.some((prefix) => name.startsWith(prefix))) continue
     for (const domain of domains) {
       document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${domain}`
     }
@@ -82,14 +103,26 @@ function disableAnalytics() {
 export function setConsent(consent: Consent) {
   try {
     localStorage.setItem(CONSENT_KEY, consent)
+    localStorage.removeItem(LEGACY_CONSENT_KEY)
   } catch {
     // localStorage nepasiekiamas – pasirinkimas galios tik šiam apsilankymui
   }
-  if (consent === 'accepted') enableAnalytics()
-  else disableAnalytics()
+  if (consent === 'accepted') {
+    enableAnalytics()
+    enableMetaPixel()
+  } else {
+    disableAnalytics()
+  }
 }
 
-/** Kviečiama paleidžiant programą: jei sutikimas duotas anksčiau – analitika įkeliama iškart */
+/** Kviečiama paleidžiant programą: jei sutikimas duotas anksčiau – analitika ir pikselis įkeliami iškart */
 export function initAnalyticsFromConsent() {
-  if (getConsent() === 'accepted') enableAnalytics()
+  const consent = getConsent()
+  if (consent === 'accepted') {
+    enableAnalytics()
+    enableMetaPixel()
+  } else if (consent === null && readChoice(LEGACY_CONSENT_KEY) === 'accepted') {
+    // Kol lankytojas neatsakė į atnaujintą klausimą, galioja senasis sutikimas – tik Google Analytics
+    enableAnalytics()
+  }
 }

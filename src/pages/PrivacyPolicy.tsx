@@ -36,7 +36,7 @@ Mokėjimus apdoroja **Stripe** – mes **nesaugome** jūsų kortelės numerio ar
 • **Personalizacijai** – jūsų patirties pritaikymui
 • **Komunikacijai** – svarbių pranešimų siuntimui (tik su jūsų sutikimu)
 
-Mes **neparduodame** ir **nesidalijame** jūsų duomenimis su trečiosiomis šalimis rinkodaros tikslais.`
+Mes **neparduodame** jūsų duomenų. Paskyros turinio – būrimų, užrašų, dienoraščio – rinkodarai **neperduodame** niekam. Vienintelė išimtis aprašyta 4 skyriuje: jei sutinkate su slapukais, **Meta** gauna informaciją apie jūsų veiksmus svetainėje.`
     },
     {
       icon: Lock,
@@ -56,8 +56,12 @@ Mes **neparduodame** ir **nesidalijame** jūsų duomenimis su trečiosiomis šal
 
 • **Būtinieji slapukai** – autentifikacijos sesijos valdymui
 • **Analitika** – Google Analytics svetainės lankomumo statistikai. Ji įjungiama **tik gavus jūsų sutikimą** slapukų lange
+• **Rinkodara** – Meta (Facebook) pikselis. Jis taip pat įjungiamas **tik gavus jūsų sutikimą** ir naudoja slapukus „_fbp" bei „_fbc"
 
-Mes **nenaudojame** reklamų sekimo slapukų ar trečiųjų šalių rinkodaros įrankių.
+**Ką gauna Meta:**
+Meta Platforms Ireland Ltd. gauna jūsų IP adresą, naršyklės duomenis, slapuko identifikatorių ir veiksmus svetainėje: atidarytus puslapius, atliktą būrimą (tik jo rūšį), registraciją, pasirinktą planą ir pirkimo sumą. Pagal tai matuojame savo reklamos „Facebook" ir „Instagram" tinkluose veiksmingumą ir parenkame, kam ją rodyti. Jūsų klausimų, iškritusių runų, užrašų ir el. pašto adreso Meta **negauna**. Dalis duomenų gali būti tvarkoma JAV.
+
+Kitų reklamos ar rinkodaros įrankių **nenaudojame**.
 
 Savo pasirinkimą galite bet kada pakeisti paspaudę **„Slapukų nustatymai"** svetainės apačioje arba naršyklės nustatymuose.`
     },
@@ -114,7 +118,7 @@ Jei esate tėvas/motina ir manote, kad jūsų vaikas pateikė mums asmens duomen
             Privatumo Politika
           </h1>
           <p className="text-gray-400 text-base">
-            Paskutinį kartą atnaujinta: 2026 m. gruodžio 13 d.
+            Paskutinį kartą atnaujinta: 2026 m. gruodžio 16 d.
           </p>
         </motion.div>
 
